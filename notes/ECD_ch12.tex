@@ -1,0 +1,652 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK TC}[BoldFont={Noto Serif CJK TC Bold}]
+\setsansfont{Noto Sans CJK TC}[BoldFont={Noto Sans CJK TC Bold}]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tabularx,booktabs,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.3}
+
+\definecolor{bluebg}{HTML}{F5F8FB}  \definecolor{blueframe}{HTML}{AFC0D2}  \definecolor{bluetitle}{HTML}{1F3864}
+\definecolor{greenbg}{HTML}{F3F9F4} \definecolor{greenframe}{HTML}{A8CDB1} \definecolor{greentitle}{HTML}{1E5631}
+\definecolor{redbg}{HTML}{FCF4F4}   \definecolor{redframe}{HTML}{DDB1B1}   \definecolor{redtitle}{HTML}{8B1E1E}
+\definecolor{amberbg}{HTML}{FCF8EE} \definecolor{amberframe}{HTML}{DCC896} \definecolor{ambertitle}{HTML}{7A5200}
+\definecolor{graybg}{HTML}{F6F6F6}  \definecolor{grayframe}{HTML}{C4C4C4}  \definecolor{graytitle}{HTML}{333333}
+\newcommand{\boxmark}{\rule[0.02em]{0.62em}{0.62em}}
+\tcbset{
+  boxblue/.style ={colback=bluebg, colbacktitle=bluebg, colframe=blueframe, coltitle=bluetitle},
+  boxgreen/.style={colback=greenbg,colbacktitle=greenbg,colframe=greenframe,coltitle=greentitle},
+  boxred/.style  ={colback=redbg,  colbacktitle=redbg,  colframe=redframe,  coltitle=redtitle},
+  boxamber/.style={colback=amberbg,colbacktitle=amberbg,colframe=amberframe,coltitle=ambertitle},
+  boxgray/.style ={colback=graybg, colbacktitle=graybg, colframe=grayframe, coltitle=graytitle},
+  notebox/.style={enhanced,breakable,sharp corners,boxrule=0.6pt,titlerule=0pt,
+    fonttitle=\bfseries\large,toptitle=6pt,bottomtitle=2pt,
+    left=10pt,right=10pt,top=4pt,bottom=8pt,before skip=10pt,after skip=12pt,
+    boxblue}}
+\newtcolorbox{cbox}[2][boxblue]{notebox,#1,title={\boxmark\enspace #2}}
+\newtcolorbox{takeaway}[1][重點提示]{notebox,boxamber,title={\boxmark\enspace #1}}
+\newtcolorbox{derivationbox}[1][完整推導]{notebox,boxblue,title={\boxmark\enspace #1}}
+\newtcolorbox{trapbox}[1][常見陷阱]{notebox,boxred,title={\boxmark\enspace #1}}
+\newtcolorbox{recipebox}[1][解題流程]{notebox,boxgreen,title={\boxmark\enspace #1}}
+
+\definecolor{extag}{HTML}{3A3A3A}
+\definecolor{extagbg}{HTML}{E4E4E4}
+\newcommand{\extag}[1]{\colorbox{extagbg}{\textcolor{extag}{\sffamily\bfseries\,例 #1\,}}}
+\newcommand{\exhead}[3]{\par\medskip\noindent\extag{#1}\enspace{\bfseries #3}\enspace{\small\color{black!55}(p.#2)}\par\nopagebreak\smallskip}
+\newcommand{\exref}[1]{\textcolor{extag}{\textbf{\sffamily 例 #1}}}
+
+\newcommand{\lec}[1]{{\small\color{black!55}（講義 p.#1）}}
+\newcommand{\supp}{{\small\color{black!55}〔講義未提・課本補充〕}}
+\newcommand{\detail}{{\small\color{black!55}〔講義略寫・詳細推導〕}}
+\renewcommand{\thesection}{12.\arabic{section}}
+
+\newcommand{\rfig}[3]{\begin{center}\includegraphics[width=#2\linewidth]{../fig/ch12/fig12_#1.png}\\[0.1em]{\small\sffamily 圖 12.\number#1\quad #3}\end{center}}
+
+\newcommand{\VBE}{V_{BE}}
+\newcommand{\dVBE}{\Delta V_{BE}}
+\newcommand{\VT}{V_T}
+\newcommand{\VOS}{V_{OS}}
+
+\begin{document}
+\begin{center}{\LARGE\bfseries\sffamily ECD 單元複習講義：Bandgap References（能隙參考電路）}\\[0.3em]{\large 依課程講義〈Chapter 12 Bandgap References〉（李俊興）架構重編，並以 Razavi Ch.~12（pp.~509--538）補充}\end{center}
+
+\textbf{閱讀說明}：章節順序與課程講義的 Outline（12.1--12.8）一致；講義涵蓋課本整章，所以課本 8 個例題全部收錄，沒有「講義範圍外」附錄。\lec{x} 是課程講義的 PDF 頁碼（與投影片右下角印的頁碼相同）；圖片與「p.xxx」是課本頁碼。\supp 表示講義沒有提到、從課本補上的例題或內容；\detail 表示講義只列結果或只有手寫筆記，這裡補完整推導。講義上的手寫筆記以「講義手寫：」帶出並補成完整句子，手寫的疑問以「（本講義補答）」回答。
+
+\textbf{記號約定}：$\VT=kT/q$（300\,K 時 $\approx25.85$\,mV，$k/q\approx0.0862$\,mV/K；課本取 0.087）。TC = temperature coefficient（溫度係數），PTAT = proportional to absolute temperature（與絕對溫度成正比，TC$>0$），CTAT = complementary to absolute temperature（TC$<0$，講義用語，課本沒有）。$n$ 是兩顆 BJT 的面積比（$Q_2$ 由 $n$ 顆單位電晶體並聯，寫作 ``$nA$''）；$m$ 有兩種意思：遷移率溫度指數 $\mu\propto T^m$（$m\approx-3/2$），以及電流比 $I_1=mI_2$（Fig.~12.13），請看上下文。$|\VBE|$ 用於 CMOS 中的寄生 pnp。圖片皆截取自課本，圖說後標註頁碼；課本 Examples 以 \extag{12.x} 標籤開頭、獨立成段，內文提到時以 \exref{12.x} 標示；章末習題寫成「習題 12.x」，題號會與例題重疊，請注意區分。
+
+\begin{takeaway}[考試重點地圖]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{Supply-independent biasing 與 start-up} \lec{4--6}：自偏電路 $I_{out}=\dfrac{2}{\mu_nC_{ox}(W/L)_N}\dfrac{1}{R_S^2}\Big(1-\dfrac{1}{\sqrt K}\Big)^2$ 的推導；為什麼一定有 degenerate point（$I=0$），以及 $M_5$ 起動電路的兩個條件。
+  \item \textbf{$\VBE$ 的負 TC 與 $\Delta\VBE$ 的正 TC} \lec{8--9}：$\dfrac{\partial\VBE}{\partial T}=\dfrac{\VBE-(4+m)\VT-E_g/q}{T}\approx-1.5$\,mV/K；$\dVBE=\VT\ln n$、TC $=(k/q)\ln n$（\exref{12.2}、\exref{12.3}）。
+  \item \textbf{Bandgap 核心（Fig.~12.9）} \lec{10}：$V_{out}=V_{BE2}+(1+R_2/R_3)\VT\ln n$，零 TC 條件 $(1+R_2/R_3)\ln n\approx17.2$（$n=31$、$R_2/R_3=4$），$V_{REF}\approx1.25$\,V $\to E_g/q$。
+  \item \textbf{Design issues} \lec{11--19}：op amp offset 被放大 $(1+R_2/R_3)$ 倍與三個對策；集極電流 PTAT 使 TC 變成 $(3+m)$；正負回授因子 $\beta_P<\beta_N$；base current、curvature。
+  \item \textbf{PTAT 電流、Constant-$G_m$、Low-voltage BGR} \lec{20--29}：$I=\VT\ln n/R_1$；$g_{m1}=\frac{2}{R_S}(1-\frac{1}{\sqrt K})$；Banba 電路 $V_{BG}=\frac{R_4}{R_2}\big(|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n\big)$ 與 offset 放大 $R_4/(R_1\|R_2)$（\exref{12.8}）。
+  \item \textbf{Speed／Noise} \lec{23--24}：參考電路輸出阻抗在高頻上升到 $R_{out}/\sqrt2$（\exref{12.7}）；op amp 雜訊直接出現在輸出 $|V_{n,out}|\approx V_{n,op}$。
+\end{enumerate}
+專題資料夾中沒有本章的考古題（〈Midterm Problems〉只到 Ch.~7），最後一節依先前的約定整理\textbf{全部章末習題 12.1--12.25}，數值皆以 Python 驗算。
+\end{takeaway}
+
+% =====================================================================
+\section{General Considerations：參考電路要「與電源、製程無關，且溫度行為可預期」 \lec{3}}
+
+參考電路（reference generator）提供直流電壓或電流，例如差動對的偏壓電流（決定增益與雜訊）、op amp 的共模電壓、A/D 與 D/A 轉換器的滿刻度範圍。依溫度行為分三種：
+\begin{itemize}
+  \item \textbf{PTAT}：與絕對溫度成正比。
+  \item \textbf{Constant-$G_m$}：讓某些電晶體的 $g_m$ 不隨溫度變。講義手寫：$g_m$ remains constant。
+  \item \textbf{Temperature-independent}：溫度係數為零。
+\end{itemize}
+因此設計拆成兩個問題：(1) supply-independent biasing；(2) 定義溫度變化。其他規格還有輸出阻抗、輸出雜訊、功耗（課本 p.~509）。
+
+講義手寫（p.3 右側 3-bit flash ADC）：電阻串把 $V_{REF}$ 分成 $V_k=\frac{k}{8}V_{REF}$（$k=1,\dots,7$）給比較器，$V_{REF}$ 定義了 ADC 的 \textbf{full-scale range}；$V_{REF}$ 一有誤差，每個比較門檻都跟著錯。這就是為什麼需要「很準」的參考電壓。
+
+% =====================================================================
+\section{Supply-Independent Biasing：讓電流自己定義自己 \lec{4--6}}
+
+\subsection{電阻偏壓為何不行 \lec{4}}
+若有理想的「golden」參考電流 $I_{REF}$（講義手寫：很準的電流源），電流鏡輸出 $I_{D2},I_{D3}$ 與 $V_{DD}$ 無關（$\lambda=0$）。問題是 $I_{REF}$ 從哪來？用電阻從 $V_{DD}$ 接到 $M_1$ [Fig.~12.1(b)]：
+\begin{align*}
+\Delta I_{out}=\frac{\Delta V_{DD}}{R_1+1/g_{m1}}\cdot\frac{(W/L)_2}{(W/L)_1}\tag{12.1}
+\end{align*}
+講義手寫：$I_{REF}$ 由 $V_{DD}$ 與 $R_1$ 決定，$\Delta V_{R1}=\frac{R_1}{R_1+1/g_{m1}}\Delta V_{DD}$，所以 $\Delta I_{out}\propto\Delta V_{DD}$，``not good''。（課本式 (12.1) 原文寫成 $I_{out}=V_{DD}/(R_1+1/g_{m1})\cdots$，嚴格來說是小訊號變化量，講義手寫用 $\Delta$ 才正確。）
+\rfig{01}{0.62}{(a) 理想電流源與 (b) 電阻產生的電流鏡偏壓（p.510）}
+
+\subsection{Self-biasing：$I_{REF}$ 由 $I_{out}$ 複製而來 \lec{4} \detail}
+想法：既然希望 $I_{out}$ 與 $V_{DD}$ 無關，就讓 $I_{REF}$ 是 $I_{out}$ 的複製品（bootstrapped）。Fig.~12.2 中 $M_3,M_4$ 複製 $I_{out}$ 成 $I_{REF}$，$M_1,M_2$ 再把 $I_{REF}$ 放大 $K$ 倍成 $I_{out}$。
+
+講義手寫的推理（為什麼與 $V_{DD}$ 無關）：$M_2$ 視為電流源、$M_4$ 是 diode-connected 元件 $\Rightarrow$ $V_{DD}\to V_{DD}+\Delta V_{DD}$ 時 $I_{D3}$ 不變 $\Rightarrow$ $V_{SG3}$（也就是 $V_{SG4}$）不變 $\Rightarrow$ $M_4$ 的閘極跟著 $V_{DD}$ 一起動 $\Rightarrow I_{D4}$ 與 $V_{DD}$ 無關。
+
+但若四顆都在飽和且 $\lambda\approx0$，整個迴路只有一條方程式：$I_{out}=KI_{REF}$ 而 PMOS 鏡又要求 $I_{REF}=\frac1K I_{out}$，兩式其實相同（講義手寫：$I_{REF}=I_{REF}$），\textbf{可以支撐任何電流}（can support any current!）。
+\rfig{02}{0.42}{建立與電源無關電流的簡單電路（p.510）}
+
+\subsection{加 $R_S$ 唯一決定電流（Fig.~12.3）\lec{5}}
+PMOS 同尺寸 $\Rightarrow I_{out}=I_{REF}$；$M_2$ 比 $M_1$ 寬 $K$ 倍並在源極加 $R_S$（講義手寫：$I_{out}=I_{REF}$ 且 $M_2$ size $\uparrow$ $\Rightarrow V_{GS2}<V_{GS1}$，$R_S$ 補上差額，``uniquely define the current''）。由 KVL $V_{GS1}=V_{GS2}+I_{D2}R_S$：
+\begin{align*}
+\sqrt{\frac{2I_{out}}{\mu_nC_{ox}(W/L)_N}}+V_{TH1}&=\sqrt{\frac{2I_{out}}{\mu_nC_{ox}K(W/L)_N}}+V_{TH2}+I_{out}R_S \tag{12.2}\\
+\xrightarrow{\;V_{TH1}=V_{TH2}\;}\quad \sqrt{\frac{2I_{out}}{\mu_nC_{ox}(W/L)_N}}\Big(1-\frac{1}{\sqrt K}\Big)&=I_{out}R_S \tag{12.3}
+\end{align*}
+兩邊除以 $\sqrt{I_{out}}$（\textbf{此步默認 $I_{out}\neq0$}，講義手寫 ``Assume $I_{out}\neq0$''）再平方：
+\begin{align*}
+\boxed{I_{out}=\frac{2}{\mu_nC_{ox}(W/L)_N}\cdot\frac{1}{R_S^2}\Big(1-\frac{1}{\sqrt K}\Big)^2}\tag{12.4}
+\end{align*}
+與 $V_{DD}$ 無關，但仍與製程（$\mu_nC_{ox}$、$R_S$）和溫度有關（講義手寫：still suffers PVT variation，需要 bandgap 才能做出電壓參考）。
+\rfig{03}{0.78}{(a) 加入 $R_S$ 決定電流；(b) 把電阻移到 $M_3$ 源極並讓 PMOS 源極接 bulk 以消除 body effect（p.511）}
+\textbf{注意：}(a) 中 $M_1,M_2$ 源極電位不同，$V_{TH1}=V_{TH2}$ 有誤差（body effect）；(b) 的解法是把電阻放在 PMOS $M_3$ 源極、PMOS 各自 source 接 bulk。所有電晶體用\textbf{長通道}：降低 $\lambda$ 造成的電源相依，也降低 flicker noise。
+
+\exhead{12.1}{511}{有限 $r_O$ 時的電源敏感度 \supp}
+\rfig{04}{0.3}{例 12.1 的小訊號等效電路（p.511）}
+設 $\lambda\neq0$，估計 $V_{DD}$ 小變化對 $I_{out}$ 的影響。令 $R_1=r_{O1}\|(1/g_{m1})$、$R_3=r_{O3}\|(1/g_{m3})$，$M_2$ 與 $R_S$ 的等效轉導 $G_{m2}=I_{out}/V_X$。$M_4$ 的小訊號 $v_{gs4}=-I_{out}R_3$，$r_{O4}$ 上電流 $(V_{DD}-V_X)/r_{O4}$，在 $X$ 點 KCL：
+\begin{align*}
+\frac{V_{DD}-V_X}{r_{O4}}+I_{out}R_3g_{m4}=\frac{V_X}{R_1}\tag{12.5}
+\end{align*}
+代入 $V_X=I_{out}/G_{m2}$ 整理：
+\begin{align*}
+\frac{I_{out}}{V_{DD}}=\frac{1}{r_{O4}}\Big[\frac{1}{G_{m2}(r_{O4}\|R_1)}-g_{m4}R_3\Big]^{-1},\qquad
+G_{m2}=\frac{g_{m2}r_{O2}}{R_S+r_{O2}+(g_{m2}+g_{mb2})R_Sr_{O2}}\tag{12.6--12.7}
+\end{align*}
+\textbf{重要觀察}：$r_{O4}\to\infty$ 時敏感度為零。實際上敏感度還會在高頻因電容路徑上升，所以 core 的電源常由本地穩壓產生（見 12.8 節）。
+
+\subsection{Start-up：迴路也能支撐零電流 \lec{6}}
+Fig.~12.3(a) 開機時若所有電晶體電流都是零，可能永遠維持零（$I_D=0$、$V_{R_S}=0$ 也滿足迴路）。式 (12.4) 看不到這個解，因為推導時除了 $\sqrt{I_{out}}$。講義手寫：two operating conditions / two states——$I_{out}=0$ 或 $I_{out}=$ 式 (12.4)。
+
+\rfig{05}{0.62}{(a) 加入起動元件 $M_5$；(b) degenerate point 示意（p.512）}
+加 diode-connected $M_5$：開機時提供 $V_{DD}\to M_3\to M_5\to M_1\to$ 地的路徑，$M_1,M_3$ 一導通 $M_2,M_4$ 也導通。講義手寫的兩個條件：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{起動得了}：$V_{TH1}+V_{TH5}+|V_{TH3}|<V_{DD}$，開機就有電流。
+  \item \textbf{起動後要關掉}：正常工作時 $V_{GS1}+V_{GS5}+|V_{GS3}|=V_{DD}$ 若要 $M_5$ 關閉，需 $V_{GS5}=V_{DD}-V_{GS1}-|V_{GS3}|<V_{TH5}$，即 $V_{GS1}+V_{TH5}+|V_{GS3}|>V_{DD}$。
+\end{enumerate}
+模擬時 $V_{DD}$ 要從 0 緩升做 dc sweep（避免寄生電容造成假起動），再做 transient；複雜電路可能有不只一個 degenerate point。
+
+% =====================================================================
+\section{Temperature-Independent References：負 TC 加正 TC \lec{7--19}}
+
+\subsection{基本想法 \lec{7}}
+多數製程參數會隨溫度變，所以溫度無關的參考通常也與製程無關。兩個 TC 相反的量加權相加：
+\[\alpha_1\frac{\partial V_1}{\partial T}+\alpha_2\frac{\partial V_2}{\partial T}=0\ \Rightarrow\ V_{REF}=\alpha_1V_1+\alpha_2V_2\ \text{的 TC}=0.\]
+BJT 最可靠：$\VBE$ 是 CTAT，$\dVBE$ 是 PTAT。講義手寫（p.7 左圖）：$V_{BE}$（CTAT）並非完全線性，所以 $V_{REF}=\VBE+K\VT$ 只在某一溫度 $T_0$ 斜率為零，曲線呈拱形（見 curvature）。
+
+\subsection{Negative-TC Voltage：$\partial\VBE/\partial T\approx-1.5$\,mV/K \lec{8}}
+\begin{derivationbox}[完整推導與計算步驟：$\VBE$ 的溫度係數（$I_C$ 固定）]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{寫出 $I_S$ 的溫度相依}：$I_S\propto\mu kTn_i^2$，$\mu\propto\mu_0T^m$（$m\approx-3/2$），$n_i^2\propto T^3\exp[-E_g/(kT)]$（$E_g\approx1.12$\,eV）：
+  \[I_S=bT^{4+m}\exp\frac{-E_g}{kT}\tag{12.8}\]
+  \item \textbf{對 $\VBE=\VT\ln(I_C/I_S)$ 微分}（$I_C$ 固定）：
+  \[\frac{\partial\VBE}{\partial T}=\frac{\partial\VT}{\partial T}\ln\frac{I_C}{I_S}-\frac{\VT}{I_S}\frac{\partial I_S}{\partial T}\tag{12.9}\]
+  \item \textbf{算 $\partial I_S/\partial T$}：
+  \[\frac{\partial I_S}{\partial T}=b(4+m)T^{3+m}e^{-E_g/kT}+bT^{4+m}e^{-E_g/kT}\frac{E_g}{kT^2}
+  \ \Rightarrow\ \frac{\VT}{I_S}\frac{\partial I_S}{\partial T}=(4+m)\frac{\VT}{T}+\frac{E_g}{kT^2}\VT\tag{12.10--12.11}\]
+  \item \textbf{代回並用 $\frac{\partial \VT}{\partial T}=\frac{\VT}{T}$、$\VT\ln\frac{I_C}{I_S}=\VBE$、$\frac{E_g\VT}{kT^2}=\frac{E_g/q}{T}$}：
+  \[\frac{\partial\VBE}{\partial T}=\frac{\VT}{T}\ln\frac{I_C}{I_S}-(4+m)\frac{\VT}{T}-\frac{E_g}{kT^2}\VT\quad\Rightarrow\quad
+  \boxed{\frac{\partial\VBE}{\partial T}=\frac{\VBE-(4+m)\VT-E_g/q}{T}}\tag{12.13}\]
+\end{enumerate}
+\end{derivationbox}
+
+講義手寫：TC 同時依賴 $\VBE$ 與 $T$ 本身，$\partial\VBE/\partial T\neq$ constant（右側手繪：$+$TC 是水平線，$-$TC 隨溫度變，兩者只能在一點完全抵消）。
+
+\textbf{數值檢查（Python）}：$T=300$\,K、$m=-1.5$、$E_g/q=1.12$\,V 時，$\VBE=0.70/0.75/0.80$\,V 分別得 $-1.62/-1.45/-1.28$\,mV/K。課本取「$\VBE\approx750$\,mV $\Rightarrow-1.5$\,mV/K」吻合；但課本又說舊製程 700\,mV 對應 $-1.9$、新製程 800\,mV 對應 $-1.5$\,mV/K，用式 (12.13) 算不出這兩個值（$\VBE$ 愈大，TC 應愈\emph{不}負），考試照式 (12.13) 計算即可。
+
+\subsection{Positive-TC Voltage：$\dVBE=\VT\ln n$ \lec{9}}
+兩顆相同電晶體（$I_{S1}=I_{S2}$）分別流 $nI_0$ 與 $I_0$，忽略基極電流：
+\begin{align*}
+\dVBE=V_{BE1}-V_{BE2}=\VT\ln\frac{nI_0}{I_{S1}}-\VT\ln\frac{I_0}{I_{S2}}=\VT\ln n,\qquad
+\boxed{\frac{\partial\dVBE}{\partial T}=\frac kq\ln n}\tag{12.14--12.17}
+\end{align*}
+TC 是常數，與溫度和集極電流的溫度行為都無關（講義手寫：$>0$，indep.\ of $T$，$=$ constant）。關鍵是兩顆的\textbf{電流密度}（$I_C/I_S$）不同。
+\rfig{06}{0.4}{產生 PTAT 電壓（p.514）}
+
+\exhead{12.2}{514}{要抵消 $-1.5$\,mV/K 需要多大的 $n$？ \lec{9}}
+令 $(k/q)\ln n=1.5$\,mV/K，用 $k/q=0.087$\,mV/K：$\ln n\approx17.2$，$n\approx e^{17.2}=2.95\times10^7$（講義手寫：too large）。（Python：若用精確值 $k/q=0.0862$\,mV/K 得 $\ln n=17.4$、$n\approx3.6\times10^7$，結論相同。）所以電路必須修改，不能直接讓兩顆電晶體的電流差這麼多。
+
+\exhead{12.3}{515}{電流比 $n$ 加上面積比 $m$ \lec{9}}
+\rfig{07}{0.45}{$Q_2$ 由 $m$ 顆單位電晶體並聯（p.515）}
+\[\dVBE=\VT\ln\frac{nI_0}{I_S}-\VT\ln\frac{I_0}{mI_S}=\VT\ln(nm)\tag{12.18--12.19}\]
+TC $=(k/q)\ln(nm)$，兩顆電流密度差 $nm$ 倍。講義手寫：減少 $n$ 的負擔（電流比和面積比分攤）。
+
+\subsection{Bandgap Reference：$V_{REF}\approx\VBE+17.2\VT\approx1.25$\,V \lec{10}}
+$V_{REF}=\alpha_1\VBE+\alpha_2(\VT\ln n)$。300\,K 時 $\partial\VBE/\partial T\approx-1.5$\,mV/K、$\partial\VT/\partial T\approx+0.087$\,mV/K，取 $\alpha_1=1$，需 $\alpha_2\ln n\approx17.2$：
+\begin{align*}
+V_{REF}\approx\VBE+17.2\VT\approx1.25\text{ V}\tag{12.20--12.21}
+\end{align*}
+（講義手寫：assume $\VBE=0.8$\,V；Python：$0.8+17.2\times0.02585=1.245$\,V。）
+
+\textbf{概念電路（Fig.~12.8）}：若能強迫 $V_{O1}=V_{O2}$，則 $V_{BE1}=RI+V_{BE2}$，$RI=\VT\ln n$，$V_{O2}=V_{BE2}+\VT\ln n$。講義手寫的逐步：$V_{O1}=V_{BE1}=V_{O2}=IR+V_{BE2}\Rightarrow RI=V_{BE1}-V_{BE2}=\VT\ln\frac{I_{C1}}{I_S}-\VT\ln\frac{I_{C2}}{nI_S}=\VT\ln n$（$I_{C1}=I_{C2}=I$）。三個問題：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 需要一個機制強迫 $V_{O1}=V_{O2}$；
+  \item $\ln n=17.2$ 的 $n$ 太大，$RI$ 要乘上合理倍數；
+  \item $V_{O2}=V_{O1}=V_{BE1}\approx0.8$\,V 本身會隨溫度變（講義手寫：cannot be $T$-indep），零 TC 需要 $\approx1.25$\,V。
+\end{enumerate}
+\rfig{08}{0.33}{溫度無關電壓的概念（p.516）}
+
+\textbf{實作（Fig.~12.9）}：op amp $A_1$ 強迫 $V_X\approx V_Y$，$R_1=R_2$ 使兩支路電流相等（講義手寫：if $A_1$ ideal，differential $V_{in}\approx0\Rightarrow V_X\approx V_Y\Rightarrow I_{R1}\approx I_{R2}$）。$R_3$ 上電壓 $=\VT\ln n$，右支路電流 $\VT\ln n/R_3$，輸出取在 op amp 輸出：
+\begin{align*}
+V_{out}=V_{BE2}+\frac{\VT\ln n}{R_3}(R_3+R_2)=\boxed{V_{BE2}+(\VT\ln n)\Big(1+\frac{R_2}{R_3}\Big)}\tag{12.22--12.23}
+\end{align*}
+零 TC 條件 $(1+R_2/R_3)\ln n\approx17.2$，例如 $n=31$、$R_2/R_3=4$（Python：$5\ln31=17.17$）。結果只看\textbf{電阻比}，與電阻 TC 無關。第三個問題的解法：不去讓 $V_Y$ 變溫度無關，而是把 $R_3$ 上的 PTAT 電壓放大 $(1+R_2/R_3)$ 倍再加到 $V_{BE2}$ 上。講義手寫：$V_X,V_Y$ 本身是 $T$ dependent。
+\rfig{09}{0.4}{Fig.~12.8 概念的實際電路（p.516）}
+
+\exhead{12.4}{516}{用 $V_{BE1}$ 寫 $V_{out}$ 為何看起來不一樣？（重要新觀察）\supp}
+$R_1,R_2$ 相等、電壓相等，各流 $(\VT\ln n)/R_3$，所以也可寫
+\[V_{out}=V_{BE1}+(\VT\ln n)\frac{R_1}{R_3}\tag{12.24}\]
+第二項不等於 $17.2\VT$，矛盾嗎？不矛盾，因為第一項不同。把 $V_{BE1}=V_{BE2}+\VT\ln n$ 代入式 (12.13)：
+\begin{align*}
+\frac{\partial V_{BE1}}{\partial T}=\frac{V_{BE2}+\VT\ln n-(4+m)\VT-E_g/q}{T}=\frac{\partial V_{BE2}}{\partial T}+\frac kq\ln n\tag{12.25--12.26}
+\end{align*}
+故 $\frac{\partial V_{out}}{\partial T}=\frac{\partial V_{BE1}}{\partial T}+\frac kq\ln n\frac{R_1}{R_3}=\frac{\partial V_{BE2}}{\partial T}+\frac kq\ln n\big(1+\frac{R_1}{R_3}\big)$，與式 (12.23) 一致。\textbf{教訓}：電流密度較高的 $Q_1$，其 $\VBE$ 的 TC 比較不負。
+
+\subsection{Design Issue：集極電流是 PTAT，TC 公式變成 $(3+m)$ \lec{11} \detail}
+Fig.~12.9 中 $I_{C1}=I_{C2}\approx(\VT\ln n)/R_3\propto T$，違反推導式 (12.13) 時「$I_C$ 固定」的假設。保留 $\partial I_C/\partial T$：
+\begin{align*}
+\frac{\partial\VBE}{\partial T}=\frac{\partial\VT}{\partial T}\ln\frac{I_C}{I_S}+\VT\Big(\frac{1}{I_C}\frac{\partial I_C}{\partial T}-\frac{1}{I_S}\frac{\partial I_S}{\partial T}\Big)\tag{12.29}
+\end{align*}
+$\partial I_C/\partial T\approx(\VT\ln n)/(R_3T)=I_C/T$，所以括號第一項貢獻 $\VT/T$（講義手寫：$+$ 是 indep.\ of $T$ 的項），代回得
+\begin{align*}
+\boxed{\frac{\partial\VBE}{\partial T}=\frac{\VBE-(3+m)\VT-E_g/q}{T}}\tag{12.31}
+\end{align*}
+比 $-1.5$\,mV/K 略不負（$+\VT/T\approx+0.086$\,mV/K）。（此處忽略 $R_3$ 自身的 TC。）實務上用模擬取得準確 TC（講義手寫：run simulation to obtain accurate TC）。
+
+\subsection{Design Issue：與 CMOS 相容 \lec{12}}
+n-well 製程中，n-well 內的 p$^+$（與 PMOS S/D 相同）當射極、n-well 當基極、p 型基板當\textbf{集極}，集極必然接最負電位（地）。所以 Fig.~12.9 改畫成 Fig.~12.11：兩顆 pnp 的基極與集極都接地（講義手寫圈出：diode-connected pnp 等效於 B、C 接地）。
+\rfig{10}{0.45}{CMOS 中寄生 pnp 的結構（p.518）}
+
+\subsection{Design Issue：Op Amp Offset 被放大 $(1+R_2/R_3)$ 倍 \lec{13--14}}
+\rfig{12}{0.36}{op amp offset 對參考電壓的影響（p.518）}
+加入輸入 offset $\VOS$（講義手寫：$V_{in}=0$ 時 $V_{out}\neq0$，due to mismatch；$A_1$ 大時 $V_X-\VOS\approx V_Y$）：$V_{BE1}-\VOS\approx V_{BE2}+R_3I_{C2}$，$V_{out}=V_{BE2}+(R_3+R_2)I_{C2}$。設 $I_{C1}\approx I_{C2}$：
+\begin{align*}
+V_{out}=V_{BE2}+(R_3+R_2)\frac{V_{BE1}-V_{BE2}-\VOS}{R_3}=\boxed{V_{BE2}+\Big(1+\frac{R_2}{R_3}\Big)(\VT\ln n-\VOS)}\tag{12.32--12.33}
+\end{align*}
+$\VOS$ 被放大 $(1+R_2/R_3)$ 倍，而且 $\VOS$ 本身隨溫度、製程變（講義手寫：varies with temperature and process），會抬高輸出 TC。講義手寫：希望 $\dVBE\gg\VOS$。
+
+講義手寫問題「How to make $\dVBE\gg\VOS$?」（本講義補答，整理講義與課本 p.519 的三招）：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{減小 $\VOS$ 本身}：op amp 用大尺寸元件與適當架構（Large devices to lower $V_{OS}$）。
+  \item \textbf{電流比 $\times$ 面積比}：集極電流再比 $m$ 倍，$\dVBE=\VT\ln(nm)$（講義手寫 ①）。
+  \item \textbf{兩個 pn 接面串聯}：$\dVBE$ 加倍（講義手寫 ② Double $\dVBE$），見 Fig.~12.13。
+\end{enumerate}
+
+\exhead{12.5}{519}{$\VOS$ 到 $V_{out}$ 的小訊號增益 \supp}
+op amp 理想，兩顆 BJT 等偏壓、轉導 $g_m$，以 $1/g_m$ 取代；$V_X-\VOS\approx V_Y$：
+\begin{align*}
+\frac{1/g_m}{1/g_m+R_1}V_{out}-\VOS=\frac{1/g_m+R_3}{1/g_m+R_3+R_2}V_{out}
+\ \xrightarrow{R_1=R_2}\
+\frac{V_{out}}{\VOS}=-\Big[1+\frac{1}{g_mR_2}+\frac{(1/g_m+R_2)^2}{R_2R_3}\Big]\tag{12.34--12.35}
+\end{align*}
+$g_mR_2\gg1$ 時 $\approx-(1+R_2/R_3)$：$\VOS$ 看到的就是增益 $1+R_2/R_3$ 的非反相放大器。與式 (12.33) 的小差異來自「$I_{C1}\approx I_{C2}$」的假設：其實 $I_{C1}R_1-\VOS=I_{C2}R_2\Rightarrow I_{C1}=I_{C2}+\VOS/R_2$，
+\begin{align*}
+V_{BE1}-V_{BE2}-\VOS=\VT\ln n-\VT\ln\Big(1+\frac{\VOS}{R_2I_{C2}}\Big)-\VOS\approx\VT\ln n-\Big(1+\frac{1}{g_mR_2}\Big)\VOS\tag{12.36--12.40}
+\end{align*}
+輸出 offset 成分 $-[1+1/(g_mR_2)](1+R_2/R_3)\VOS$，與式 (12.35) 近似相同。
+
+\textbf{Fig.~12.13（同時用兩招）}：$R_1=R$、$R_2=mR$ 使 $I_1\approx mI_2$（講義手寫：$V_{R1}=V_{R2}$），每支路兩顆二極體串聯。講義手寫推導：$\dVBE=V_{BE1}-V_{BE3}=\VT\ln\frac{mI_2}{I_S}-\VT\ln\frac{I_2}{nI_S}=\VT\ln mn$。KVL：
+\begin{align*}
+V_{BE1}+V_{BE2}-\VOS&=V_{BE3}+V_{BE4}+R_3I_2\ \Rightarrow\ I_2=\frac{2\VT\ln(mn)-\VOS}{R_3}\\
+V_{out}&=V_{BE3}+V_{BE4}+(R_3+R_2)I_2=\boxed{2\VBE+\Big(1+\frac{R_2}{R_3}\Big)[2\VT\ln(mn)-\VOS]}\tag{12.41--12.42}
+\end{align*}
+括號內第一項變大，$\VOS$ 的相對影響變小。代價：$V_{out}\approx2\times1.25=2.5$\,V，低電源下 op amp 輸出不了（講義手寫：need high $V_{DD}$；op amp 要驅動兩個電阻支路，需 low $Z_{out}$，否則 gain may drop）。
+\rfig{13}{0.42}{降低 op amp offset 影響的電路（p.520）}
+
+\subsection{Design Issue：Output Impedance 與 base current \lec{15} \detail}
+Fig.~12.13 的問題：(1) $Q_2,Q_4$ 集極沒接地，標準 CMOS 做不出來（講義手寫：Not grounded）；(2) op amp 帶電阻負載。講義手寫說明 (2)：op amp 看到的負載 $R_L=(R_1+2r_{e1})\|(R_2+R_3+2r_{e3})$，若把 op amp 視為 OTA，$A_v=G_m(R_L\|R_{out})$；當 $R_{out}\gg R_L$ 不成立時 $A_v\approx G_mR_L$ 大幅下降（$A_v$ degrades a lot），$V_X\neq V_Y$。
+
+解法（Fig.~12.14）：把串聯二極體改成 emitter follower，讓集極接地；兩顆電晶體都用 PMOS 電流源偏壓，確保兩者偏壓電流溫度行為相同（講義手寫：ensure $I_{C1}$ and $I_{C2}$ same temperature behavior）。
+\rfig{14}{0.62}{(a) 串聯二極體改成集極接地的接法；(b) 以 PMOS 電流源偏壓（p.520）}
+\rfig{15}{0.42}{兩個 $\VBE$ 串聯的參考電路（p.521）}
+Fig.~12.15 中 op amp 只驅動 PMOS 閘極，\textbf{沒有電阻性負載}（講義手寫：$R_L$ high impedance），但 PMOS 的 mismatch 與通道長度調變會造成輸出誤差（習題 12.3）。
+
+另一個問題是 native pnp 的電流增益 $\beta$ 低。講義手寫：$I_B$ generates error in $I_{E1,3}$，$I_{E2}=I_{C2}+I_{B2}$、$I_{E1}=I_{C1}+I_{B1}=I+I_{B2}\neq I_{E2}$；並列出兩種誤差：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{射極 vs.\ 集極電流}：$\VBE$ 由 $I_C$ 決定，若電流源給的是 $I_E=\frac{\VT\ln n}{R_1}$，則 $I_C=\frac{\beta}{\beta+1}I_E$；講義寫成 $I_E=\frac{\VT\ln n}{R_1}\frac{\beta+1}{\beta}$，誤差 $\frac{\VT\ln n}{R_1}\cdot\frac1\beta$。
+  \item \textbf{$|V_{BE1}|\neq|V_{BE2}|$}：每個接面的 $\VBE$ 誤差 $\VT\ln\frac{\beta}{\beta+1}$。
+\end{enumerate}
+$\beta$ 與溫度有關（講義手寫：$\beta$ temperature dependent），所以這個誤差也會改變 TC；必要時要做 base current cancellation（習題 12.5 有完整計算）。
+
+\subsection{Design Issue：Feedback Polarity，$\beta_P<\beta_N$ \lec{16}}
+Fig.~12.9 中 op amp 輸出同時回到兩個輸入端。負回授因子（經 $Y$）與正回授因子（經 $X$）：
+\begin{align*}
+\beta_N=\frac{1/g_{m2}+R_3}{1/g_{m2}+R_3+R_2},\qquad \beta_P=\frac{1/g_{m1}}{1/g_{m1}+R_1}\tag{12.43--12.44}
+\end{align*}
+（講義手寫：都是 voltage division。）整體要是負回授：$\beta_P<\beta_N$，最好 $\beta_P\approx0.5\beta_N$，大電容負載時暫態才會乖。
+
+\subsection{為什麼叫「Bandgap」Reference？ \lec{17}}
+令 $V_{REF}=\VBE+\VT\ln n$ 的 TC 為零，代入式 (12.13)：
+\begin{align*}
+\frac{\partial V_{REF}}{\partial T}=\frac{\partial\VBE}{\partial T}+\frac{\VT}{T}\ln n=0
+\ \Rightarrow\ \frac{\VBE-(4+m)\VT-E_g/q}{T}=-\frac{\VT}{T}\ln n\tag{12.46--12.47}
+\end{align*}
+講義手寫：$\Rightarrow-\VT\ln n=\VBE-(4+m)\VT-E_g/q$，再代入 $V_{REF}=\VBE+\VT\ln n$：
+\begin{align*}
+\boxed{V_{REF}=\frac{E_g}{q}+(4+m)\VT}\tag{12.48}
+\end{align*}
+只由矽能隙電壓 $E_g/q$、遷移率指數 $m$、$\VT$ 決定；$T\to0$ 時 $V_{REF}\to E_g/q$（silicon bandgap voltage），因此得名。（Python：$1.12+2.5\times0.02585=1.185$\,V，與「$\approx1.25$\,V」的差異來自 $\VBE$、17.2 這些數值的四捨五入；兩者都是近似。）
+
+\exhead{12.6}{522}{直接證明 $T\to0$ 時 $\VBE\to E_g/q$ \supp}
+由式 (12.8)：
+\[\VBE=\VT\ln\frac{I_C}{I_S}=\VT\Big[\ln I_C-\ln b-(4+m)\ln T+\frac{E_g}{kT}\Big]\tag{12.49--12.50}\]
+$\VT\cdot\frac{E_g}{kT}=\frac{E_g}{q}$，其餘各項乘上 $\VT\propto T$ 後在 $T\to0$ 時趨於零（$T\ln T\to0$），所以 $I_C$ 固定時 $\VBE\to E_g/q$，$V_{REF}=\VBE+\VT\ln n\to E_g/q$。
+
+\subsection{Supply Dependence and Start-Up \lec{18}}
+只要 op amp 開迴路增益夠大，$V_{out}$（講義手寫：$=V_{BE2}+(1+R_2/R_3)\VT\ln n$）與 $V_{DD}$ 無關；但高頻時 op amp 的電源抑制變差，需要 supply regulation（講義手寫：low-dropout regulator，見 12.8）。
+
+Start-up（講義手寫）：若 $V_X=V_Y=0$，所有支路 $I=0$，op amp 的差動對（NMOS 輸入）$V_{GS}=0$、$g_m=0$，op amp 關閉、$V_{out}=0$，電路停在這裡 $\Rightarrow$ 需要起動電路。講義畫了一顆從 $V_{DD}$ 接到 op amp 輸出節點的 diode-connected PMOS，$V_{SG}=V_{DD}-V_{out}$，有兩個狀態：
+\begin{itemize}
+  \item \textbf{開機}：$V_{out}=0$ 時 $V_{SG}=V_{DD}>|V_{THP}|$，PMOS 導通把電流灌進電阻支路，$V_X,V_Y$ 上升、op amp 開始工作。
+  \item \textbf{正常}：$V_{SG}=V_{DD}-1.25\text{ V}<|V_{THP}|$，PMOS 自動關閉，不影響輸出。
+\end{itemize}
+（講義手寫此處寫成 ``startup $V_{SG}=0$''，依 $V_{SG}=V_{DD}-V_{out}$ 與 $V_{out}=0$，開機時應是 $V_{SG}=V_{DD}$；這也要求 $V_{DD}-1.25<|V_{THP}|$。）
+
+\subsection{Curvature Correction：CMOS 很少用 \lec{19}}
+$V_{REF}$ 對溫度呈拱形：只在 $T_0$ 處 TC$=0$，$T<T_0$ 時 TC$>0$、$T>T_0$ 時 TC$<0$（講義手寫）。來源：$\VBE$、集極電流、offset 的溫度變化（習題 12.10 會算出 $\partial^2\VBE/\partial T^2=-(4+m)k/(qT)<0$）。bipolar bandgap 有許多 curvature correction 技術，但 CMOS 版很少用，因為 offset 與製程變異大，各樣品的零 TC 溫度差很多（Fig.~12.17），難以可靠修正。講義手寫：different samples $\to$ need correction $\to$ trimming。
+\rfig{17}{0.36}{不同樣品的零 TC 溫度不同（p.522）}
+
+\begin{trapbox}[常見陷阱：Bandgap 計算]
+\begin{itemize}[leftmargin=1.5em]
+  \item $(1+R_2/R_3)\ln n\approx17.2$ 是「把 $V_{BE2}$ 當主項」時的條件；改用 $V_{BE1}$ 當主項，PTAT 係數會少 $\ln n$（\exref{12.4}）。題目給的是哪一顆的 $\VBE$ 要看清楚。
+  \item $\VOS$ 被放大的倍數就是 PTAT 項的倍數 $(1+R_2/R_3)$，不是 $R_2/R_3$；低電壓 BGR 則是 $R_4/(R_1\|R_2)$（\exref{12.8}）。
+  \item $V_{REF}=E_g/q+(4+m)\VT$ 只是「零 TC 那一點」的值，不能對它再對 $T$ 微分說 TC $=(4+m)k/q$（習題 12.14）。
+  \item 集極電流 PTAT 時用 $(3+m)$，固定電流時用 $(4+m)$。
+\end{itemize}
+\end{trapbox}
+
+% =====================================================================
+\section{PTAT Current Generation：$I=\VT\ln n/R_1$ \lec{20--21}}
+Bandgap 中 BJT 的偏壓電流本來就是 PTAT。Fig.~12.18：op amp 讓 $V_X=V_Y$，$M_3=M_4$（講義手寫：Assume $M_1=M_2$、$M_3=M_4$）使 $I_{C1}=I_{C2}$，$R_1$ 上為 $\VT\ln n$：
+\[|I_{D4}|=\frac{\VT\ln n}{R_1}\quad\text{（PTAT）}\]
+Fig.~12.19 則把 Fig.~12.2 的 supply-independent 偏壓接上 bipolar core（不用 op amp，講義手寫：supply-independent）：$M_1$-$M_2$、$M_3$-$M_4$ 各為相同對，$I_{D1}=I_{D2}$ 時 $V_{GS1}=V_{GS2}$（$\lambda=0$）$\Rightarrow V_X=V_Y\Rightarrow I_{D1}=\frac{\VT\ln n}{R_1}$，$M_5$ 複製之。實際上 mismatch 與 \textbf{$R_1$ 的 TC} 會讓 $I_{D5}$ 偏離理想（講義手寫：$I_{D5}\propto\frac{\VT\ln n}{R_1}$，mismatch、$TC_{R1}$）。低電壓應用偏好 Fig.~12.18（講義手寫：Prefer for low-voltage operation）；細心設計 op amp 的 Fig.~12.18 電源抑制也較好。
+\rfig{18}{0.38}{以 op amp 產生 PTAT 電流（p.523）}
+\rfig{19}{0.38}{另一種 PTAT 電流產生方式（p.523）}
+
+\subsection{加一支路就得到 bandgap 電壓（Fig.~12.20）\lec{21}}
+把 PTAT 電流 $I_{D5}$ 流過 $R_2$ 再接到 $Q_3$（PMOS 全同尺寸）：
+\[\boxed{V_{REF}=|V_{BE3}|+\frac{R_2}{R_1}\VT\ln n}\tag{12.51}\]
+$Q_3$ 的大小與 $V_{BE3}$ 的值可以任意選，只要兩項加起來 TC$=0$（講義手寫：Design to have TC$=0$）。PMOS mismatch 會造成誤差：$I_{D3}\neq I_{D4}$、$I_{D4}\neq I_{D5}$，不同樣品的零 TC 溫度不同（講義 p.21 曲線：$-10^\circ$C、$27^\circ$C、$64^\circ$C 三個樣品各自在不同溫度達到峰值）。
+\rfig{20}{0.38}{產生溫度無關電壓（p.524）}
+
+% =====================================================================
+\section{Constant-$G_m$ Biasing：$g_m$ 只由 $R_S$ 決定 \lec{22}}
+$g_m$ 決定雜訊、增益與速度，最好與 PVT 無關。沿用 Fig.~12.3 的自偏電路，$I_{out}=I_{REF}=I_{D1}$：
+\begin{align*}
+g_{m1}&=\sqrt{2\mu_nC_{ox}\Big(\frac WL\Big)_NI_{D1}}\\
+&=\sqrt{2\mu_nC_{ox}\Big(\frac WL\Big)_N\cdot\frac{2}{\mu_nC_{ox}(W/L)_N}\frac{1}{R_S^2}\Big(1-\frac{1}{\sqrt K}\Big)^2}
+=\boxed{\frac{2}{R_S}\Big(1-\frac{1}{\sqrt K}\Big)}\tag{12.52--12.54}
+\end{align*}
+與電源和 MOS 參數都無關。講義手寫的兩個限制：① $R_S$ 隨溫度變（且 $\pm20\%$ 製程變異），若 $R_S$ 的 TC 已知，可用 bandgap 與 PTAT 技術抵消；② 製程變異限制 $g_{m1}$ 的準確度。
+
+\textbf{Switched-capacitor 電阻（Fig.~12.21）}：有精確時脈時，用 $C_S$ 與兩個開關取代 $R_S$，平均電阻 $R_S=\frac{1}{C_Sf_{CK}}$（講義手寫：Average resistance，higher accuracy）。電容絕對值控制得較好（講義手寫：$C_S$ 約 $\pm5\%$）、TC 遠小於電阻。$C_B$ 濾掉切換產生的高頻成分（講義手寫：filter clk noise）。代入式 (12.54)（本講義補寫講義手寫式）：
+\[g_{m1}=2C_Sf_{CK}\Big(1-\frac{1}{\sqrt K}\Big)\]
+\rfig{21}{0.42}{以 switched-capacitor 「電阻」做 constant-$G_m$ 偏壓（p.525）}
+同樣的手法可做較準的電壓轉電流（Fig.~12.22，課本 p.525 \supp）：op amp 讓 SC 電阻上電壓為 $V_{REF}$，$I_{REF}=V_{REF}C_Sf_{CK}$。
+
+% =====================================================================
+\section{Speed and Noise Issues：參考電路的輸出阻抗與雜訊 \lec{23--24}}
+
+\subsection{Speed：節點 $P$ 被干擾 \lec{23}}
+參考電路雖是低頻電路，但其有限輸出阻抗會影響它所供應電路的速度，並造成透過參考線的 crosstalk。Fig.~12.23：$M_5$ 供應的電路使節點 $N$ 劇烈變動，經 $C_{GD}$ 耦合到 $P$。講義手寫的因果鏈：
+\[I_{dis}=C_{GD}\frac{dV_N}{dt},\quad \Delta V_P=Z_{out}I_{dis},\quad \Delta I_{D6}=-g_{m6}\Delta V_P\]
+$V_P$ 不再固定 $\Rightarrow$ $I_{D5},I_{D6}$ 有大暫態變化（crosstalk through reference lines）；op amp 慢的話 $P$ 恢復也慢。
+\rfig{23}{0.36}{電路暫態對參考電壓與電流的影響（p.526）}
+兩種解法：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{高速 op amp}：在更高頻率仍有足夠迴路增益（講義手寫：loop gain still high for higher frequencies），代價是功耗高（high $P_{dc}$）。
+  \item \textbf{在 $P$ 加大電容 $C_B$ 到地}：講義手寫 $\Delta V_P=\frac{C_N}{C_B+C_N}\Delta V_N$（$C_N$ 為耦合電容），需 $C_B\gg C_N$。兩個條件：① op amp 加電容後仍穩定，所以要用單級（one-stage）op amp；② $C_B$ 會讓 op amp 暫態變慢（講義手寫：$\tau_{CL}=\frac{C_B}{\text{loop gain}\times\text{轉導}}$ 的形式，$C_B$ 愈大愈慢），若 $C_B$ 不夠大，$V_P$ 會跳一下再花很久恢復（Fig.~12.24 的 $C_{B1}$、$C_{B2}$）。
+\end{enumerate}
+\rfig{24}{0.45}{加大 bypass 電容對參考電路響應的影響（p.526）}
+有時寧可讓 $P$ 保持「靈活」能快速恢復。一般做法是在輸出加擾動、觀察 settling（Fig.~12.25；講義手寫：Simulation $\to$ apply at the output）。講義手寫結論：$Z_{out}$ low at low freq and rises at high freq——下面的 \exref{12.7} 正是這句話的推導。
+
+\exhead{12.7}{526}{參考電路輸出阻抗隨頻率上升（重要新觀察） \detail}
+\rfig{26}{0.42}{計算參考電路輸出阻抗的等效電路（p.527）}
+op amp 以單極點 $A(s)=A_0/(1+s/\omega_0)$ 加輸出電阻 $R_{out}$ 表示，每顆 BJT 以 $1/g_{mN}$ 表示；$M_1=M_2$，轉導 $g_{mP}$，汲極電流都是 $g_{mP}V_X$。op amp 輸入差動電壓：
+\begin{align*}
+V_{AB}=-g_{mP}V_X\frac{1}{g_{mN}}+g_{mP}V_X\Big(\frac{1}{g_{mN}}+R_1\Big)=g_{mP}V_XR_1\tag{12.55--12.56}
+\end{align*}
+流過 $R_{out}$ 的電流：
+\begin{align*}
+I_X&=\frac{V_X+g_{mP}V_XR_1A(s)}{R_{out}}
+\ \Rightarrow\ \frac{V_X}{I_X}=\frac{R_{out}}{1+g_{mP}R_1A(s)}
+=\frac{R_{out}}{1+g_{mP}R_1A_0}\cdot\frac{1+\dfrac{s}{\omega_0}}{1+\dfrac{s}{(1+g_{mP}R_1A_0)\omega_0}}\tag{12.57--12.60}
+\end{align*}
+零點在 $\omega_0$、極點在 $(1+g_{mP}R_1A_0)\omega_0$。$\omega<\omega_0$ 時 $|Z_{out}|$ 很小（迴路增益壓低），頻率接近極點時上升。代 $\omega=(1+g_{mP}R_1A_0)\omega_0$、$g_{mP}R_1A_0\gg1$：
+\begin{align*}
+|Z_{out}|=\frac{R_{out}}{1+g_{mP}R_1A_0}\left|\frac{1+j(1+g_{mP}R_1A_0)}{1+j}\right|\approx\frac{R_{out}}{\sqrt2}\tag{12.61--12.62}
+\end{align*}
+只比開迴路值低約 30\%（Python：$g_{mP}R_1A_0=100$ 時 $|Z_{out}|/R_{out}=0.7071$）。這解釋了為什麼快速干擾時 $P$ 守不住。
+\rfig{27}{0.5}{參考電路輸出阻抗的頻率響應（p.527）}
+
+\subsection{Noise：op amp 雜訊直接出現在輸出 \lec{24}}
+參考電路的雜訊會被放大：Fig.~12.28 中 bandgap 以電流倍數 $N$ 供應 CS 級的負載電流源，$M_1$（或 $M_2$）的雜訊電流放大 $N$ 倍出現在 $M_3$；高精度 ADC 若以 bandgap 為比較基準，參考雜訊直接加到輸入（講義手寫：$V_{REF}$ noise directly to the output）。
+\rfig{28}{0.36}{bandgap 雜訊對 CS 級的影響（p.528）}
+
+\textbf{只考慮 op amp 輸入雜訊 $V_{n,op}$}（Fig.~12.30）：$M_1,M_2$ 的小訊號汲極電流都等於 $V_{n,out}/(R_1+g_{mN}^{-1})$（$V_{n,out}$ 取在 $B$），所以 $g_{mP}V_P=V_{n,out}/(R_1+g_{mN}^{-1})$；講義手寫：$V_P=\frac{-g_{mP}^{-1}V_{n,out}}{R_1+g_{mN}^{-1}}$（符號依參考方向），op amp 輸入差動電壓 $V_P/A_0$。由節點 $A$ 寫起：
+\begin{align*}
+\frac{V_{n,out}}{R_1+g_{mN}^{-1}}\cdot\frac{1}{g_{mN}}-\frac{V_{n,out}}{g_{mP}A_0(R_1+g_{mN}^{-1})}&=V_{n,op}+V_{n,out}\tag{12.63}\\
+V_{n,out}\Big[\frac{1}{R_1+g_{mN}^{-1}}\Big(\frac{1}{g_{mN}}-\frac{1}{g_{mP}A_0}\Big)-1\Big]&=V_{n,op}\tag{12.64}
+\end{align*}
+通常 $g_{mP}A_0\gg g_{mN}\gg R_1^{-1}$，中括號 $\approx\frac{1/g_{mN}}{R_1+1/g_{mN}}-1=\frac{-R_1}{R_1+1/g_{mN}}\approx-1$：
+\[\boxed{|V_{n,out}|\approx V_{n,op}}\tag{12.65}\]
+op amp 雜訊直接出現在輸出（講義手寫：Directly appear at the output）。即使在輸出加大電容，也壓不住低頻 $1/f$ 雜訊。（$M_1,M_2$ 的雜訊見習題 12.6。）
+\rfig{30}{0.42}{計算參考電路雜訊的等效電路（p.528）}
+
+% =====================================================================
+\section{Low-Voltage Bandgap References：電流相加再轉成任意電壓 \lec{25--29}}
+
+\subsection{想法：TC$>0$ 與 TC$<0$ 的電流相加 \lec{25}}
+傳統 bandgap 約 1.25\,V，低電源做不出來，根本限制是「一個 $\VBE$ 要加上 $17.2\VT$」（講義手寫：$V_{REF}=\VBE+17.2\VT$）。改成把正、負 TC 的兩個\textbf{電流}相加成零 TC 電流，再流過電阻得到任意大小的零 TC 電壓（講義手寫：generate $I$ with TC$=0$ $\to IR$ to generate $V_{REF}$ with TC$=0$）。
+\rfig{31}{0.32}{兩個 TC 相反的電流相加（p.529）}
+PTAT 電流已有 $\VT\ln n/R$；負 TC 電流用 $\VBE/R$。在 Fig.~12.18 中於 $Q_2$ 並聯電阻 [Fig.~12.32(a)]：$R_1$ 多流 $|V_{BE2}|/R_2$，但 $I_{C1}\neq I_{C2}$，PTAT 被破壞（講義手寫）。修正 [Fig.~12.32(b)]：$R_2$ 改從 $Y$ 接地，$Q_1$ 也並聯一顆電阻 $R_3$（Banba et al.）。最低電源 $V_{DD,min}=V_{BE1}+|V_{DS3}|$（講義手寫：low-voltage implementation）。
+\rfig{32}{0.68}{(a) 嘗試讓 $M_4$ 電流與溫度無關；(b) 得到零 TC 電流的修正；(c) 產生任意小的零 TC 電壓（p.530）}
+
+\begin{derivationbox}[完整推導與計算步驟：Banba 低電壓 bandgap（Fig.~12.32(c)）]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{op amp 與電流鏡}：$V_X\approx V_Y\approx|V_{BE1}|$，$I_{D3}=I_{D4}$，所以
+  \[I_{C1}+\frac{|V_{BE1}|}{R_3}=I_{C2}+\frac{|V_{BE1}|}{R_2}\ \xrightarrow{\;R_2=R_3\;}\ I_{C1}=I_{C2}\tag{12.66}\]
+  \item \textbf{PTAT 部分}：$|V_{BE1}|=|V_{BE2}|+I_{C2}R_1\Rightarrow I_{C2}=\VT\ln n/R_1$。
+  \item \textbf{$M_4$ 總電流}：
+  \[|I_{D4}|=\frac{\VT\ln n}{R_1}+\frac{|V_{BE1}|}{R_2}=\frac{1}{R_2}\Big(|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n\Big)\tag{12.67--12.68}\]
+  選 $(R_2/R_1)\ln n\approx17.2$，括號內 TC$=0$（講義手寫：$=\frac{1}{R_2}(|V_{BE1}|+17.2\VT)$）。
+  \item \textbf{轉成電壓}（$M_5=M_4$）：
+  \[\boxed{V_{BG}=\frac{R_4}{R_2}\Big(|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n\Big)}\tag{12.69}\]
+  可以設計成小於 1.25\,V（講義手寫：$=I_{D4}R_4=\frac{R_4}{R_2}(1.25\text{ V})$）。
+\end{enumerate}
+\end{derivationbox}
+
+講義手寫重點：括號 TC$=0$，但 \textbf{$I_{D4}$ 本身的 TC $\neq0$}，因為還有 $1/R_2$（電阻有 TC）。$R_4$ 與 $R_2$ 用同一種材料：$R_4=R_{40}(1+\alpha\Delta T)$、$R_2=R_{20}(1+\alpha\Delta T)\Rightarrow\frac{R_4(T)}{R_2(T)}=\frac{R_{40}}{R_{20}}$，比值的 TC 抵消，$V_{BG}$ 才真正零 TC。
+
+\exhead{12.8}{530}{op amp offset 在低電壓 BGR 中被放大 $R_4/(R_1\|R_2)$ \supp}
+\rfig{33}{0.4}{含 op amp offset 的低電壓 BGR（p.531）}
+$V_X\approx V_Y+\VOS\approx|V_{BE1}|$：
+\begin{align*}
+I_{C1}+\frac{|V_{BE1}|}{R_3}=I_{C2}+\frac{|V_{BE1}|-\VOS}{R_2}\tag{12.70}
+\end{align*}
+$R_2=R_3$ 時 $I_{C1}=I_{C2}-\VOS/R_2$。又 $|V_{BE1}|=|V_{BE2}|+R_1I_{C2}+\VOS\Rightarrow I_{C2}=(\VT\ln n-\VOS)/R_1$。兩電流相加：
+\begin{align*}
+|I_{D4}|&=\frac{\VT\ln n-\VOS}{R_1}+\frac{|V_{BE1}|-\VOS}{R_2}\tag{12.71}\\
+V_{BG}&=\frac{R_4}{R_2}\Big(|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n\Big)-\frac{R_4}{R_1\|R_2}\VOS\tag{12.72}\\
+&=\frac{R_4}{R_2}\Big[|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n-\Big(1+\frac{R_2}{R_1}\Big)\VOS\Big]\tag{12.73}
+\end{align*}
+offset 被放大 $R_4/(R_1\|R_2)$ 倍。由式 (12.73)：$\frac{R_2}{R_1}\ln n$ 固定為 17.2，要讓 $(1+R_2/R_1)\VOS$ 相對變小，只能\textbf{加大 $n$}（$n$ 大 $\Rightarrow R_2/R_1$ 小）。
+
+\subsection{最低電源與雜訊 \lec{27} \detail}
+講義手寫的數字：大 BJT、小偏壓（$10\,\mu$A）時 $\VBE\approx0.7$\,V；寬 PMOS 只需 $|V_{DS}|\approx50$\,mV $\Rightarrow V_{DD,min}\approx0.75$\,V。代價：$V_{BG}=I_{D5}R_4$，$I_{D5}$ 小 $\Rightarrow R_4$ 很大（例如 50\,k$\Omega$），貢獻大熱雜訊，需在輸出加 bypass 電容 $C_B$ 濾掉；若把 PMOS 電流複製放大到 0.5\,mA，$M_3,M_4$ 與 op amp 的雜訊也被同倍數放大（講義手寫：noise $\leftrightarrow P_{dc}$ trade-off）。由 \exref{12.8}，op amp 輸入雜訊被放大 $R_4/(R_1\|R_2)$ 倍（習題 12.24）。
+
+\subsection{用 5T OTA 實作與起動 \lec{28}}
+\rfig{34}{0.7}{(a) 以五電晶體 OTA 實作低電壓 BG；(b) 加入起動元件（p.532）}
+OTA 設計準則：(1) 大尺寸元件降低 flicker noise 與 offset；(2) $V_{GS,a,b}$ 加上 $I_{SS}$ 所需 headroom 不可超過 $|V_{BE1}|$（講義：$V_{GS,a,b}+V_{SS}<|V_{BE1}|$）；(3) 電晶體夠長，迴路增益約 5 到 10。
+
+起動：開機時 $V_X=V_Y=0$，$M_a,M_b$ 關、$M_3,M_4$ 也關。在 $P$ 與 $X$ 之間接 diode-connected NMOS $M_e$。課本問「為什麼 $P$ 與 $X$ 的電壓差一開始為正、最後為負？」，講義手寫已給答案（本講義整理）：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{開機}：$V_X\approx0$；$M_a,M_b$ 關，$P$ 被 PMOS 負載拉到 $V_P\approx V_{DD}-|V_{THP}|$ $\Rightarrow V_P>V_X$，$V_{GS,e}=V_P-V_X$ 夠大，$M_e$ 導通把電流灌進 $X$，電路起動。
+  \item \textbf{正常工作}：$V_X\approx|V_{BE1}|\approx0.7$\,V；$V_P\approx V_{DD}-V_{SG,d}=0.9-0.4=0.5$\,V（以 $V_{DD}=0.9$\,V 為例）$\Rightarrow V_X>V_P$，$M_e$ 關閉。
+\end{enumerate}
+也可以把 NMOS 接在 $X$ 與 $V_{DD}$ 之間。
+
+\subsection{另一種低電壓 BG：輸出接電阻到地（Fig.~12.35）\lec{29}}
+在 Fig.~12.20 的輸出節點加 $R_3$ 到地，部分 $I_{D5}$ 流進 $R_3$：
+\begin{align*}
+|I_{D5}|=\frac{V_{out}}{R_3}+\frac{V_{out}-|V_{BE3}|}{R_2},\quad |I_{D5}|=\frac{\VT\ln n}{R_1}\ \Rightarrow\
+\boxed{V_{out}=\frac{R_3}{R_2+R_3}\Big(|V_{BE3}|+\frac{R_2}{R_1}\VT\ln n\Big)}\tag{12.74--12.75}
+\end{align*}
+標準 bandgap 電壓被縮小 $R_3/(R_2+R_3)$ 倍。講義手寫用 Thevenin 等效看：從 $V_{out}$ 往 $Q_3$ 看是 $V_{TH}=|V_{BE3}|+I_{PTAT}R_2$ 串聯 $R_2$，再與 $R_3$ 分壓 $\Rightarrow V_{out}=\frac{R_3}{R_2+R_3}V_{TH}$——在單一電路中同時完成 bandgap 產生與分壓（combine bandgap generation and voltage division in a single ckt）。
+\rfig{35}{0.4}{另一種低電壓 BG 電路（p.532）}
+（課本請讀者比較此電路 offset 效應與式 (12.72)，本講義補答：op amp offset 使 $R_1$ 上電壓變 $\VT\ln n-\VOS$，$I_{D5}$ 變 $(\VT\ln n-\VOS)/R_1$，$V_{out}$ 中的 offset 項為 $-\frac{R_3}{R_2+R_3}\frac{R_2}{R_1}\VOS=-\frac{R_2\|R_3}{R_1}\VOS$；與 Banba 的 $\frac{R_4}{R_1\|R_2}$ 相比，兩者都是「輸出縮放比例 $\times$ PTAT 放大倍數」。）
+
+% =====================================================================
+\section{Case Study：高精度 bandgap（Brooks \& Westwick）\lec{30--33}}
+\subsection{Core：每支路兩個 $\VBE$ \lec{30}}
+採用 Fig.~12.19 的拓樸，但每支路兩個 $\VBE$ 串聯以降低 MOSFET mismatch 的影響；PMOS 電流鏡確保 $Q_1$--$Q_4$ 集極電流相等（講義手寫：$I_{C1}=I_{C2}=I_{C3}=I_{C4}$；$R_1$ 上為 $2\VT\ln n$）。需要較高電源。
+\rfig{36}{0.38}{文獻 [7] bandgap 的簡化 core（p.533）}
+通道長度調變仍造成明顯電源相依（講義手寫：channel-length modulation results in supply dependence $\to$ cascode topology）。Fig.~12.37(a) 用 Chapter 5 的低電壓 cascode 電流鏡；(b) 改用 self-biased cascode 免去 $V_{b1},V_{b2}$：$R_2,R_3$ 提供適當電壓使所有 MOSFET 維持飽和（講義手寫：self-bias to remove $V_{b1}$ and $V_{b2}$，design $R_2$ and $R_3$ to allow transistors in saturation；條件見習題 12.7）。
+\rfig{37}{0.6}{(a) 加 cascode 改善電源抑制；(b) self-biased cascode（p.533）}
+
+\subsection{Floating reference 輸出 \lec{31} \detail}
+\rfig{38}{0.6}{產生 floating 參考電壓（p.534）}
+目的：產生浮接的參考電壓（講義手寫：used in differential ADC）。$M_{11}$ 把 $M_9$ 閘極設在 $V_{BE4}+V_{GS11}$；$M_9=M_{11}$ 時 $R_6$ 上的電壓為 $V_{BE4}$，$I_{D9}=V_{BE4}/R_6$（CTAT），$V_{R4}=\frac{R_4}{R_6}V_{BE4}$。$M_{10}=M_2$ 時 $|I_{D10}|=\frac{2\VT\ln n}{R_1}$（PTAT），$V_{R5}=\frac{R_5}{R_1}2\VT\ln n$。op amp 使 $V_E\approx V_F$（講義手寫：due to op feedback），所以
+\[V_{out}=V_{o+}-V_{o-}=V_{R5}+V_{R4}=\boxed{\frac{R_4}{R_6}V_{BE4}+2\frac{R_5}{R_1}\VT\ln n}\tag{12.76}\]
+講義手寫：$V_{o-}=V_E-I_{PTAT}R_5$、$V_{o+}=V_F+I_{CTAT}R_4$。適當選電阻比與 $n$ 即得零 TC。
+
+\subsection{Supply rejection 強化：本地 LDO \lec{32--33}}
+\rfig{39}{0.5}{以穩壓的 $V_{DDL}$ 供應 core 與 op amp（p.534）}
+用 LDO（low-dropout regulator）產生本地電源（講義手寫）：$V_{DDL}\frac{R_{r2}}{R_{r1}+R_{r2}}=V_{R1}\Rightarrow V_{DDL}=\big(1+\frac{R_{r1}}{R_{r2}}\big)V_{R1}$，與全域電源無關。$V_{R1}$ 在 core 內產生（Fig.~12.40）：選 $R_M$ 使 $V_{R1}$ 也是 bandgap 電壓，講義手寫 $V_{R1}=V_{BE3}+\frac{R_M}{R_1}2\VT\ln n$。
+\rfig{41}{0.7}{文獻 [7] bandgap 的完整電路（p.535）}
+起動（講義手寫，Fig.~12.41）：① 開機 $V_{R1}=0$，$V_{DDL}$ 跟著電源（at start-up $=5$\,V），$M_{S1}$ 關，$V_X\approx V_{DD}-|V_{THP}|$，$M_{S3}$、$M_{S4}$ 導通 $\to$ $I_{SS}$ 流出、節點 $Z$ 電壓上升（$V_Z=V_B+I_{SS}R_3$）$\to M_b$、$M_d$ 導通，core 開始工作；② $V_{R1}$ 建立後 $M_{S1}$ 導通 $\to M_{S3}$ 關閉 $\to I_{SS}\approx0$，起動電路退出。
+
+規格：$V_{DD}=5$\,V，$V_{out}=2.00$\,V，PSRR 低頻 94\,dB、100\,kHz 降到 58\,dB。功耗：講義寫 2\,mW，課本寫 2.2\,mW。
+
+% =====================================================================
+\section*{比較表：本章各種參考電路}
+\noindent
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.6cm}>{\raggedright}p{5.4cm}X}
+\toprule
+電路 & 輸出 & 重點、優點與限制\tabularnewline\midrule
+自偏電流源 Fig.~12.3 & $I=\frac{2}{\mu_nC_{ox}(W/L)_NR_S^2}(1-\frac{1}{\sqrt K})^2$ & 與 $V_{DD}$ 無關，與 PVT 有關；要 start-up；$g_m=\frac{2}{R_S}(1-\frac{1}{\sqrt K})$（constant-$G_m$）\tabularnewline
+PTAT 電流 Fig.~12.18/19 & $I=\VT\ln n/R_1$ & $R_1$ 的 TC 與 PMOS mismatch 造成誤差；12.18 低電壓較好\tabularnewline
+經典 BGR Fig.~12.9 & $V_{BE2}+(1+\frac{R_2}{R_3})\VT\ln n\approx1.25$\,V & $\VOS$ 放大 $(1+R_2/R_3)$；op amp 帶電阻負載；$\beta_P<\beta_N$\tabularnewline
+雙 $\VBE$ BGR Fig.~12.13/15 & $2\VBE+(1+\frac{R_2}{R_3})[2\VT\ln(mn)-\VOS]$ & offset 影響減半以下；輸出 $\approx2.5$\,V，需高 $V_{DD}$；12.15 無電阻負載但有 PMOS mismatch、$\beta$ 誤差\tabularnewline
+PTAT+$\VBE$ Fig.~12.20 & $|V_{BE3}|+\frac{R_2}{R_1}\VT\ln n$ & 簡單；PMOS mismatch 使零 TC 溫度飄移\tabularnewline
+Banba Fig.~12.32(c) & $\frac{R_4}{R_2}(|V_{BE1}|+\frac{R_2}{R_1}\VT\ln n)$ & 可 $<1$\,V，$V_{DD,min}\approx\VBE+|V_{DS}|$；$\VOS$ 放大 $R_4/(R_1\|R_2)$；$R_4$ 大、雜訊大\tabularnewline
+Fig.~12.35 & $\frac{R_3}{R_2+R_3}(|V_{BE3}|+\frac{R_2}{R_1}\VT\ln n)$ & Thevenin 分壓；一個電路同時完成 BG 與分壓\tabularnewline
+Case study & $\frac{R_4}{R_6}V_{BE4}+2\frac{R_5}{R_1}\VT\ln n$（floating） & cascode＋本地 LDO，PSRR 94\,dB\tabularnewline
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section*{題型與章末習題解法（習題 12.1--12.25）}
+\label{sec:problems}
+除非另外說明，課本要求使用 Table 2.1 的元件參數、$V_{DD}=3$\,V。Table 2.1 不在這次上傳的資料中，以下數值用第二版 Table 2.1 的 $\mu_nC_{ox}\approx134\,\mu\text{A/V}^2$、$\mu_pC_{ox}\approx38.4\,\mu\text{A/V}^2$（$\mu_n=350$、$\mu_p=100$\,cm$^2$/V$\cdot$s、$t_{ox}=9$\,nm），若老師版本不同請代換。$\VT=25.85$\,mV（300\,K）。
+
+\begin{trapbox}[常見陷阱：習題中的符號]
+\begin{itemize}[leftmargin=1.5em]
+  \item 習題 12.21 的「$\lambda=\gamma=0$」中 $\gamma$ 是 \textbf{body effect 係數}，不是熱雜訊係數；算 MOS 熱雜訊仍用 $4kT\gamma g_m$、長通道 $\gamma=2/3$。
+  \item $m$ 在 Fig.~12.7、12.13 是電流／面積比，在式 (12.8) 是遷移率指數。
+  \item 「$Q_3$ identical to $Q_1$」指面積相同，不代表電流相同，$V_{BE3}$ 仍要依自己的電流算。
+\end{itemize}
+\end{trapbox}
+
+\subsection*{題型一：Supply-independent／自偏電路（12.1、12.2、12.7、12.8、12.22、12.25）}
+\textbf{辨識特徵}：PMOS 鏡＋NMOS 鏡構成迴路、有一顆電阻。\textbf{解法}：寫兩條 $V_{GS}$ 的 KVL，代平方律，除以 $\sqrt I$（記得另有 $I=0$ 解）。
+
+\textbf{習題 12.1}（Fig.~12.42）\quad $R_S$ 串在 $M_1$ 的汲極與閘極之間：$M_1$ 閘極接 $R_S$ 上端，$M_1$ 汲極（$R_S$ 下端）接 $M_2$ 閘極，故 $V_{GS2}=V_{GS1}-I_{REF}R_S$。要有非零解，$M_2$ 必須比 $M_1$ 寬，設 $(W/L)_2=K(W/L)_1$、$M_3=M_4$（$I_{out}=I_{REF}$）：
+\[\sqrt{\frac{2I}{\mu_nC_{ox}(W/L)_1}}\Big(1-\frac{1}{\sqrt K}\Big)=IR_S\ \Rightarrow\ I_{out}=\frac{2}{\mu_nC_{ox}(W/L)_1R_S^2}\Big(1-\frac{1}{\sqrt K}\Big)^2\]
+與 (12.4) 相同，但兩顆 NMOS 源極都接地，\textbf{沒有 body effect}，這就是課本 p.511 說的「另一種解法」。另外 $M_1$ 的 $V_{GD1}=IR_S$，要在飽和需 $IR_S<V_{TH}$。
+
+\rfig{43}{0.42}{習題 12.2 的起動電路（p.537）}
+\textbf{習題 12.2}（Fig.~12.43）\quad $R_a$、$R_b$、$M_6$ 自成一支路：$M_6$ 閘極接 $R_a$--$R_b$ 節點 $A$、汲極接 $X$；$M_5$ 閘極接 $X$、汲極接 $M_2$/$M_3$ 汲極節點。\textbf{運作}：$V_{DD}$ 上升初期 $M_6$ 未導通，$R_a,R_b$ 無電流，$V_X=V_A$ 跟著上升；$V_X>V_{TH}$ 後 $M_5$ 從 diode-connected $M_3$ 抽電流 $\Rightarrow M_3,M_4$ 導通 $\Rightarrow M_1,M_2$ 導通，脫離 degenerate point。$V_{DD}$ 再升，$M_6$ 導通並（因 $V_{GS6}=V_X+IR_b>V_{DS6}=V_X$）進入三極區，把 $X$ 拉低，$M_5$ 關閉，不再干擾核心電流。\textbf{條件}（本講義推導）：支路電流 $I=(V_{DD}-V_X)/(R_a+R_b)$，$M_6$ 的電流隨 $V_X$ 遞增，所以 $V_X<V_{TH}$ 的充要條件是「在 $V_X=V_{TH}$ 時 $M_6$ 能吸收的電流大於電阻供給的電流」：
+\[\tfrac12\mu_nC_{ox}\Big(\frac WL\Big)_6\big[2(I^*R_b)V_{TH}-V_{TH}^2\big]>I^*,\qquad I^*=\frac{V_{DD}-V_{TH}}{R_a+R_b}\]
+（假設 $I^*R_b>V_{TH}$，$M_6$ 在三極區。）
+
+\textbf{習題 12.7}（Fig.~12.44）\quad $M_2$（接 $V_{DD}$）閘極接 $R$ 上端 $A$（$=M_1$ 汲極），cascode $M_1$ 閘極接 $R$ 下端 $B$，$V_A-V_B=RI_{REF}$。
+\begin{itemize}
+  \item $M_1$ 飽和：$V_{SD1}\ge V_{SG1}-|V_{TH1}|\iff V_A-V_B\le|V_{TH1}|$，即 $RI_{REF}\le|V_{TH1}|$（上限）。
+  \item $M_2$ 飽和：$V_{SD2}=V_{DD}-(V_B+V_{SG1})\ge V_{DD}-V_A-|V_{TH2}|\iff RI_{REF}\ge V_{SG1}-|V_{TH2}|$（下限；無 body effect 時就是 $M_1$ 的 $|V_{ov1}|$）。
+\end{itemize}
+\[\boxed{V_{SG1}-|V_{TH2}|\le RI_{REF}\le|V_{TH1}|}\]
+
+\textbf{習題 12.8}\quad 沒有起動電路也會起動的電容路徑：$V_{DD}$ 上升時，PMOS $M_3,M_4$ 的閘極（$M_3$ 的 diode 節點）對地有 $C_{GD2}$、$C_{DB2}$ 等電容拉住，源極卻隨 $V_{DD}$ 上升 $\Rightarrow V_{SG}$ 暫時大於 $|V_{TH}|$，PMOS 導通灌電流；同時 $M_4$ 汲極對 n-well（接 $V_{DD}$）的接面電容與 $C_{GS4}$/$C_{GD4}$ 把 $V_{DD}$ 的跳動耦合到 $M_1$ 的閘汲極節點，抬高 $V_{GS1}$，$M_1,M_2$ 跟著導通。這些耦合只在 $V_{DD}$ 變化夠快時有效，所以設計上不能依賴它（這也是要做緩升 dc sweep 模擬的原因）。
+
+\textbf{習題 12.22}（Fig.~12.21，$K=4$、$f_{CK}=50$\,MHz、1\,mW、$g_{m1}=1/500\,\Omega$）\quad 總電流 $1\text{ mW}/3\text{ V}=333\,\mu$A，兩支路各 $167\,\mu$A。$g_{m1}=\frac{2}{R_S}(1-\frac12)=\frac{1}{R_S}\Rightarrow R_S=500\,\Omega$，$C_S=\frac{1}{R_Sf_{CK}}=\boxed{40\text{ pF}}$。$(W/L)_1=\frac{g_{m1}^2}{2\mu_nC_{ox}I_D}=\boxed{89}$，$(W/L)_2=4\times89\approx357$。PMOS $M_3=M_4$ 尺寸不影響電流，取 $|V_{ov}|=0.3$\,V 得 $(W/L)_{3,4}\approx96$。（Python 代回式 (12.4) 得 $I=167\,\mu$A ✓。）
+
+\textbf{習題 12.25}（$R_S$ 改串在 $M_1$ 源極）\quad KVL 變成 $V_{GS1}+IR_S=V_{GS2}$；$M_2$ 寬 $K$ 倍（$K>1$）時 $V_{GS2}<V_{GS1}$，
+\[\sqrt{\frac{2I}{\mu_nC_{ox}(W/L)_N}}\Big(\frac{1}{\sqrt K}-1\Big)=IR_S\]
+左邊為負、右邊為正，\textbf{只有 $I=0$ 一個解}。要正常工作必須把尺寸對調（$M_1$ 寬 $K$ 倍），此時結果與 (12.4) 同形，但 $M_1$ 有 body effect。
+
+\subsection*{題型二：$\VBE$ 溫度特性與 bandgap 設計數值（12.9、12.10、12.12、12.13、12.14、12.21(a)）}
+\textbf{辨識特徵}：給電流、電阻，求 $n$、電阻比或 $W/L$。\textbf{解法}：(1) 由 PTAT 電阻上的電壓 $=\VT\ln(\text{電流密度比})$ 求 $n$；(2) 由「PTAT 係數 $\times\ln n\approx17.2$」求電阻比；(3) 檢查 headroom。
+
+\textbf{習題 12.9}\quad $I_C$ 固定、$\VBE(300\text{ K})=0.75$\,V 時，由 (12.8) 反解 $\VBE(T)$ 再代 (12.13)（Python 疊代）：
+\begin{center}
+\begin{tabular}{cccccc}\toprule
+$T$ (K) & 200 & 250 & 300 & 350 & 400\\\midrule
+$\VBE$ (V) & 0.891 & 0.822 & 0.750 & 0.677 & 0.602\\
+TC (mV/K) & $-1.36$ & $-1.41$ & $-1.45$ & $-1.48$ & $-1.51$\\\bottomrule
+\end{tabular}
+\end{center}
+TC 隨溫度升高而略變負，近似一條斜率很小的下降直線。
+
+\textbf{習題 12.10}\quad 對 (12.13) 再微分：
+\begin{align*}
+\frac{\partial^2\VBE}{\partial T^2}&=\frac{\big[\frac{\partial\VBE}{\partial T}-(4+m)\frac kq\big]T-\big[\VBE-(4+m)\VT-\frac{E_g}{q}\big]}{T^2}\\
+&=\frac{\frac{\partial\VBE}{\partial T}-(4+m)\frac kq-\frac{\partial\VBE}{\partial T}}{T}=\boxed{-\frac{(4+m)k}{qT}}
+\end{align*}
+300\,K 時 $\approx-0.72\,\mu$V/K$^2$，恆為負且大小 $\propto1/T$：$\VBE(T)$ 下凹，這就是 bandgap 輸出拱形 curvature 的來源。（與習題 12.9 表中 TC 每 50\,K 變化約 $-0.04$\,mV/K 一致。）
+
+\textbf{習題 12.12}（Fig.~12.9，$R_3=1$\,k$\Omega$、$50\,\mu$A）\quad $\VT\ln n=50$\,mV $\Rightarrow\ln n=1.934$，$n=6.92\approx\boxed{7}$；$(1+R_2/R_3)\ln n=17.2\Rightarrow R_2/R_3=7.89$，$R_1=R_2\approx\boxed{7.9\text{ k}\Omega}$（取 $n=7$ 則 $R_2=7.84$\,k$\Omega$、電流 $50.3\,\mu$A）。
+
+\textbf{習題 12.13}（Fig.~12.15，$Q_1,Q_2$：$100\,\mu$A，$Q_3,Q_4$：$50\,\mu$A，$R_1=1$\,k$\Omega$）\quad $V_X=V_Y$：$V_{BE1}+V_{BE2}=V_{BE3}+V_{BE4}+I_2R_1$，兩組電流密度比 $2n$，$2\VT\ln(2n)=50$\,mV $\Rightarrow\ln(2n)=0.967$，$n\approx1.32$。$V_{out}=2V_{BE3,4}+(1+R_2/R_1)\cdot2\VT\ln(2n)$，零 TC 需 $(1+R_2/R_1)\ln(2n)\approx17.2\Rightarrow R_2\approx\boxed{16.8\text{ k}\Omega}$，$V_{out}\approx2.5$\,V。$V_{DD}=3$\,V 時 $M_2$ 只剩 $\approx0.5$\,V，取 $|V_{ov}|=0.3$\,V：$(W/L)_{1,3}=\frac{2\times100\,\mu}{38.4\,\mu\times0.09}\approx58$、$(W/L)_{2,4}\approx29$。op amp 輸入共模 $\approx2\VBE\approx1.5$\,V、輸出 $\approx V_{DD}-|V_{GS}|\approx1.9$\,V，用 NMOS 輸入的單級 5T OTA 即可（單級也利於穩定）。
+
+\textbf{習題 12.14}\quad 式 (12.48) 是\textbf{在零 TC 溫度 $T_0$ 處}代入「$\partial V_{REF}/\partial T=0$」的條件後得到的數值，其中 $\ln n$ 已依 $T_0$ 選定、$\VT$ 指 $\VT(T_0)$。它不是 $V_{REF}(T)$ 的函數形式，對它再對 $T$ 微分沒有意義；真正的 $V_{REF}(T)=\VBE(T)+\VT\ln n$，在 $T_0$ 處導數為零。
+
+\subsection*{題型三：誤差來源（offset、mismatch、$\lambda$、$\beta$、有限增益）（12.3、12.4、12.5、12.11、12.20）}
+\textbf{解法}：找出「理想時相等」的兩個量，寫出微小差異 $\varepsilon$，看它如何改變 PTAT 電阻上的電壓，再乘上 PTAT 放大倍數。
+
+\textbf{習題 12.3}（Fig.~12.15）\quad 設 $Q_1,Q_2$ 為單位面積、$Q_3,Q_4$ 為 $n$ 倍；$M_3\to Q_1$、$M_1\to Q_2$、$M_4\to Q_3$、$M_2\to R_2,R_1\to Q_4$。$V_X=V_Y$ 給 $I_2R_1=2\VT\ln n$ 加上各電流比的對數修正，$V_{out}=V_X+\frac{R_2}{R_1}(I_2R_1)$。
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $M_1,M_2$ 通道長度調變：$|V_{DS1}|=V_{DD}-V_X$、$|V_{DS2}|=V_{DD}-V_{out}$，差 $I_2R_2$，$I_2=I_1(1-\varepsilon)$，$\varepsilon\approx\lambda I_2R_2$（$\lambda|V_{DS}|\ll1$）。$V_{BE4}$ 降 $\VT\varepsilon$，$I_2R_1$ 增 $\VT\varepsilon$：$\Delta V_{out}\approx\frac{R_2}{R_1}\VT\lambda I_2R_2$。
+  \item $M_3,M_4$：$|V_{DS4}|-|V_{DS3}|=V_{BE1}-V_{BE3}\approx\VT\ln n$，$I_4=I_3(1+\varepsilon')$、$\varepsilon'\approx\lambda\VT\ln n$。$V_{BE3}$ 升 $\VT\varepsilon'$，$\Delta V_{out}\approx-\frac{R_2}{R_1}\VT\lambda\VT\ln n$（通常很小）。
+  \item $M_1,M_2$ 閾值失配 $\Delta V$：$I_2/I_1\approx1-2\Delta V/|V_{ov}|$，$\Delta V_{out}\approx\frac{R_2}{R_1}\VT\frac{2\Delta V}{|V_{ov}|}$。
+  \item $M_3,M_4$ 失配：$I_4/I_3\approx1-2\Delta V/|V_{ov}|$，$V_{BE3}$ 降，$\Delta V_{out}\approx+\frac{R_2}{R_1}\VT\frac{2\Delta V}{|V_{ov}|}$。
+\end{enumerate}
+（符號依失配方向而定，重點是大小 $\approx$ PTAT 放大倍數 $\times\VT\times$ 電流相對誤差。）
+
+\textbf{習題 12.4}\quad op amp 輸出 $=$ PMOS 閘極電壓 $V_G\approx V_{DD}-|V_{GS,P}|$，$|V_X-V_Y|=V_G/A_1<V_e\Rightarrow\boxed{A_1>\dfrac{V_{DD}-|V_{GS,P}|}{V_e}}$。（若 op amp 的輸出以某個中間電位為零點，分子改成 $V_G$ 與該電位之差。）
+
+\textbf{習題 12.5}（有限 $\beta$）\quad pnp 基極電流流出基極：$Q_2$ 的 $I_{B2}=I_1/(\beta+1)$ 流入 $Q_1$ 射極，$I_{E1}=I_3+I_1/(\beta+1)$；同理 $I_{E3}=I_4+I_2/(\beta+1)$。四個電流相等時 $I_{E1}=I_{E3}$，所以 $V_{BE1}-V_{BE3}=\VT\ln n$ 不變，$I_2R_1=2\VT\ln n$ 也不變；誤差只來自 $V_X$ 的絕對值（$\VBE$ 由 $I_C=\alpha I_E$ 決定）：
+\[\Delta V_X=\VT\Big[2\ln\frac{\beta}{\beta+1}+\ln\frac{\beta+2}{\beta+1}\Big]\approx-\frac{\VT}{\beta}\ \Rightarrow\ \Delta V_{out}\approx-\frac{\VT}{\beta}\]
+（本講義推導；講義 p.15 手寫列的是單一接面的兩種誤差 $\frac{\VT\ln n}{R_1}\frac1\beta$ 與 $\VT\ln\frac{\beta}{\beta+1}$。）$\beta$ 隨溫度變，此誤差也會改變輸出 TC。
+
+\textbf{習題 12.11}（Fig.~12.9，op amp 有 $R_{out}$）\quad op amp 看到負載 $R_L=(R_1+1/g_m)\|(R_2+R_3+1/g_m)$，等效開迴路增益 $A_{eff}=A\frac{R_L}{R_L+R_{out}}$。$V_X-V_Y=V_{out}/A_{eff}$，此誤差像 offset 一樣被放大：$\Delta V_{out}\approx-(1+\frac{R_2}{R_3})\frac{V_{out}}{A_{eff}}$。$A\to\infty$ 時 $R_{out}$ 沒影響；$R_{out}$ 與 $R_L$ 相當時增益大降（呼應講義 p.15 手寫）。
+
+\textbf{習題 12.20}（$I_2/I_1=r(1+\varepsilon)$）\quad 承習題 12.19，$\VT\ln(1+r(1+\varepsilon))\approx\VT\ln(1+r)+\VT\frac{r\varepsilon}{1+r}$，此增量同時出現在 $\VBE(I_1+I_2)$ 與步階 $\Delta V$：$\Delta V_{out}\approx\big(1+\frac{C_2}{C_1}\big)\VT\frac{r\varepsilon}{1+r}$。
+
+\subsection*{題型四：回授極性、雜訊、低電壓設計（12.6、12.15--12.19、12.21(b)、12.23、12.24）}
+
+\textbf{習題 12.6}（Fig.~12.30，$M_1,M_2$ 雜訊）\quad 以雜訊電流 $i_1,i_2$（分別注入 $A,B$）表示，令 $x=g_{mP}v_P$；op amp 理想時 $V_A=V_B$：$\frac{x+i_1}{g_{mN}}=(x+i_2)(R_1+\frac{1}{g_{mN}})$，解得 $x=\frac{i_1-i_2}{g_{mN}R_1}-i_2$，
+\[V_{n,out}=V_B=(i_1-i_2)\frac{1+g_{mN}R_1}{g_{mN}^2R_1},\qquad
+\overline{V_{n,out}^2}=2\,\overline{i_n^2}\Big(\frac{1+g_{mN}R_1}{g_{mN}^2R_1}\Big)^2,\ \ \overline{i_n^2}=4kT\gamma g_{mP}+\frac{K_P}{C_{ox}WL}\frac{g_{mP}^2}{f}\]
+（Python 以大 $A_0$ 的節點方程驗算一致。）
+
+\textbf{習題 12.15}\quad $g_mR_D=\sqrt{2\mu C_{ox}(W/L)I}\,R_D$，$\mu\propto T^{-3/2}$，要 $\mu I$ 不變需 $I\propto T^{3/2}$。較好的電路：用 constant-$G_m$ 偏壓（Fig.~12.3），$g_m=\frac{2}{R_S}(1-\frac{1}{\sqrt K})$，若 $R_S$ 與 $R_D$ 同材料，$g_mR_D\propto R_D/R_S$ 連電阻 TC 都抵消；再把該電流鏡射成差動對的尾電流（差動對元件與偏壓元件同 $V_{ov}$ 比例）。
+
+\textbf{習題 12.16}\quad 尾電流固定：$g_mR_D\propto T^{-3/4}R_D$，需 $R_D\propto T^{3/4}$，TC $=\frac{1}{R}\frac{dR}{dT}=\frac{0.75}{T}=\boxed{2500\text{ ppm/K}}$（300\,K）。
+
+\textbf{習題 12.17}（Fig.~12.32(b)）\quad op amp 經 PMOS（反相）回到兩端：經 $Y$（$+$ 端）是負回授、經 $X$（$-$ 端）是正回授。兩支路電流相同，所以比較節點阻抗：需 $Z_Y=(R_1+\frac{1}{g_{m2}})\|R_2>Z_X=\frac{1}{g_{m1}}\|R_3$，最好約 2 倍。$R_2=R_3$ 且 $g_{m1}=g_{m2}=I_C/\VT$ 時，因 $g_mR_1=\ln n$，條件近似 $1+\ln n\gtrsim2$，即 $n\gtrsim e\approx3$；$R_2=R_3$ 也不能太小，否則把兩端阻抗拉近。
+
+\textbf{習題 12.18}\quad 有。除了 $V_{DD}\ge|V_{BE1}|+|V_{DS3}|$，OTA 還要求 $M_b$（及 $M_a$）在飽和：$V_P=V_{DD}-|V_{GS3}|\ge V_Y-V_{THN}$，與 diode 側 $V_{DD}-|V_{GS,c}|\ge V_X-V_{THN}$，即 $V_{DD}\ge|V_{GS3}|+|V_{BE1}|-V_{THN}$；同時 $V_{GS,a}+V_{ISS}\le|V_{BE1}|$ 限制了輸入對的 $V_{ov}$ 與尾電流源 headroom。
+
+\textbf{習題 12.19}（Fig.~12.45 single-junction）
+\rfig{45}{0.36}{習題 12.19 的 single-junction bandgap（p.538）}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $S_1$ on、$S_2$ off：op amp 接成 follower，$V_{out}=V_X=\VBE(I_1)$，$C_2$ 充到 $\VBE(I_1)$、$C_1$ 被短路。
+  \item $S_1$ off、$S_2$ on：$V_X$ 升 $\Delta V=\VT\ln\frac{I_1+I_2}{I_1}$；op amp 的 $-$ 端跟著升 $\Delta V$，$C_2$ 需要的電荷 $C_2\Delta V$ 全經 $C_1$ 提供，$\Delta V_{out}=\Delta V(1+\frac{C_2}{C_1})$。
+  \item $V_{out}=\VBE(I_1+I_2)+\frac{C_2}{C_1}\VT\ln(1+\frac{I_2}{I_1})$，零 TC 需 $\frac{C_2}{C_1}\ln(1+\frac{I_2}{I_1})\approx17.2$。
+\end{enumerate}
+
+\textbf{習題 12.21}（Fig.~12.20，$(W/L)=50/0.5$、$50\,\mu$A、$R_1=1$\,k$\Omega$、$R_2=2$\,k$\Omega$）\quad 題目寫 $(W/L)_{1-4}$，但 Fig.~12.20 只有 $M_3,M_4,M_5$，本講義解讀為 $M_3,M_4$ 尺寸 $50/0.5$。
+(a) $\VT\ln n=50$\,mV $\Rightarrow n\approx7$；$I_5R_2=17.2\VT\Rightarrow I_5=222\,\mu$A，$(W/L)_5=4.45\times\frac{50}{0.5}\approx\boxed{222/0.5}$。
+(b) 只計熱雜訊、忽略 $Q_1$--$Q_3$ 雜訊（但保留 $Q_3$ 的 $1/g_{m3}=116\,\Omega$），op amp 視為無雜訊。由習題 12.6 的結果，核心雜訊經 $K=4.45$ 倍鏡射：
+\[i_{out}=K\Big[\frac{i_3-i_4}{g_{mN}R_1}-i_4-\frac{v_{R1}}{R_1}\Big]+i_5,\qquad v_{n,out}=i_{out}(R_2+g_{m3}^{-1})+v_{R2}\]
+$g_{mP}=0.62$\,mS、$g_{m5}=2.76$\,mS、$g_{mN}=1.93$\,mS、$\gamma=2/3$，Python 得各項（nV/$\sqrt{\text{Hz}}$）：$M_3$ 12.7、$M_4$ 37.3、$R_1$ 38.3、$M_5$ 11.7、$R_2$ 5.8，總和 $\approx\boxed{57\text{ nV}/\sqrt{\text{Hz}}}$。主要來自 $R_1$ 與 $M_4$（被 $K$ 放大）。
+
+\textbf{習題 12.23}（$(W/L)_3=K(W/L)_4$）\quad $I_{D3}=KI_{D4}$：$I_{C1}+\frac{|V_{BE1}|}{R_3}=K\big(I_{C2}+\frac{|V_{BE1}|}{R_2}\big)$。要兩邊對應項成比例（$I_{C1}=KI_{C2}$，CTAT 項也成比例），取 $\boxed{R_3=R_2/K}$；此時電流密度比變成 $nK$，$\dVBE=\VT\ln(nK)$。
+
+\textbf{習題 12.24}（Fig.~12.32(c) 的輸出雜訊）\quad 令 $Z_X=\frac{1}{g_{mN}}\|R_3$、$Z_Y=(R_1+\frac{1}{g_{mN}})\|R_2$，$x=g_{mP}v_g$。$V_X=(x+i_3)Z_X$、$V_Y=(x+i_4)Z_Y$，op amp 雜訊 $v_n$ 使 $V_X-V_Y=v_n$：
+\[x=\frac{v_n+i_4Z_Y-i_3Z_X}{Z_X-Z_Y},\qquad v_{BG}=(x+i_5)R_4+v_{R4}\ (\text{再加 }R_1,R_2,R_3\text{ 的類似項})\]
+op amp 雜訊增益 $\frac{R_4}{Z_Y-Z_X}$，大小接近 \exref{12.8} 的 $\frac{R_4}{R_1\|R_2}$（Python：$n=8$、$I_C=10\,\mu$A 時 $Z_Y-Z_X=4.31$\,k$\Omega$，$R_1\|R_2=4.80$\,k$\Omega$；差異來自小訊號 vs.\ 大訊號，與 \exref{12.5} 相同）。$M_5$ 與 $R_4$ 直接貢獻 $\overline{i_5^2}R_4^2+4kTR_4$；$M_3,M_4$ 電流雜訊乘上 $\frac{Z}{Z_Y-Z_X}R_4$。輸出加 $C_B$ 可濾除高頻部分，但壓不住 $1/f$。
+
+\begin{recipebox}[解題流程總整理]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{自偏電流源}：$V_{GS1}=V_{GS2}+IR_S\to$ 除以 $\sqrt I\to$ $I\propto\frac{1}{\mu C_{ox}(W/L)R_S^2}(1-\frac{1}{\sqrt K})^2$；檢查 $I=0$ 解與起動條件（起得來、起完要關）。
+  \item \textbf{求 $n$}：PTAT 電阻上的電壓 $=\VT\ln(\text{電流密度比})$；串兩個接面就乘 2；電流比 $m$ 與面積比 $n$ 相乘。
+  \item \textbf{零 TC 條件}：PTAT 項總係數 $\times\ln n\approx17.2$（用 $\VBE$ 較小的那顆當主項）；低電壓電路先算括號內零 TC，再乘電阻比縮放。
+  \item \textbf{誤差}：offset／mismatch／$\lambda$／$\beta$ 都轉成「PTAT 電阻上的電壓誤差」，再乘 PTAT 放大倍數（$1+R_2/R_3$、$R_4/(R_1\|R_2)$、$R_2/R_1$）。
+  \item \textbf{動態與雜訊}：輸出阻抗 $\frac{R_{out}}{1+\text{loop gain}}$ 但在 $(1+g_{mP}R_1A_0)\omega_0$ 附近回到 $R_{out}/\sqrt2$；op amp 雜訊 $\approx$ 直接到輸出（或乘 offset 增益）；MOS 雜訊用「$v_X=v_Y$」解迴路。
+  \item \textbf{回授極性}：比較兩輸入節點的阻抗，負回授端阻抗要大（約 2 倍）。
+\end{enumerate}
+\end{recipebox}
+\end{document}
