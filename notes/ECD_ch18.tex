@@ -1,0 +1,590 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK TC}[BoldFont={Noto Serif CJK TC Bold}]
+\setsansfont{Noto Sans CJK TC}[BoldFont={Noto Sans CJK TC Bold}]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tabularx,booktabs,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.3}
+
+\definecolor{bluebg}{HTML}{F5F8FB}  \definecolor{blueframe}{HTML}{AFC0D2}  \definecolor{bluetitle}{HTML}{1F3864}
+\definecolor{greenbg}{HTML}{F3F9F4} \definecolor{greenframe}{HTML}{A8CDB1} \definecolor{greentitle}{HTML}{1E5631}
+\definecolor{redbg}{HTML}{FCF4F4}   \definecolor{redframe}{HTML}{DDB1B1}   \definecolor{redtitle}{HTML}{8B1E1E}
+\definecolor{amberbg}{HTML}{FCF8EE} \definecolor{amberframe}{HTML}{DCC896} \definecolor{ambertitle}{HTML}{7A5200}
+\definecolor{graybg}{HTML}{F6F6F6}  \definecolor{grayframe}{HTML}{C4C4C4}  \definecolor{graytitle}{HTML}{333333}
+\newcommand{\boxmark}{\rule[0.02em]{0.62em}{0.62em}}
+\tcbset{
+  boxblue/.style ={colback=bluebg, colbacktitle=bluebg, colframe=blueframe, coltitle=bluetitle},
+  boxgreen/.style={colback=greenbg,colbacktitle=greenbg,colframe=greenframe,coltitle=greentitle},
+  boxred/.style  ={colback=redbg,  colbacktitle=redbg,  colframe=redframe,  coltitle=redtitle},
+  boxamber/.style={colback=amberbg,colbacktitle=amberbg,colframe=amberframe,coltitle=ambertitle},
+  boxgray/.style ={colback=graybg, colbacktitle=graybg, colframe=grayframe, coltitle=graytitle},
+  notebox/.style={enhanced,breakable,sharp corners,boxrule=0.6pt,titlerule=0pt,
+    fonttitle=\bfseries\large,toptitle=6pt,bottomtitle=2pt,
+    left=10pt,right=10pt,top=4pt,bottom=8pt,before skip=10pt,after skip=12pt,
+    boxblue}}
+\newtcolorbox{cbox}[2][boxblue]{notebox,#1,title={\boxmark\enspace #2}}
+\newtcolorbox{takeaway}[1][重點提示]{notebox,boxamber,title={\boxmark\enspace #1}}
+\newtcolorbox{derivationbox}[1][完整推導]{notebox,boxblue,title={\boxmark\enspace #1}}
+\newtcolorbox{trapbox}[1][常見陷阱]{notebox,boxred,title={\boxmark\enspace #1}}
+\newtcolorbox{recipebox}[1][解題流程]{notebox,boxgreen,title={\boxmark\enspace #1}}
+
+\definecolor{extag}{HTML}{3A3A3A}
+\definecolor{extagbg}{HTML}{E4E4E4}
+\newcommand{\extag}[1]{\colorbox{extagbg}{\textcolor{extag}{\sffamily\bfseries\,例 #1\,}}}
+\newcommand{\exhead}[3]{\par\medskip\noindent\extag{#1}\enspace{\bfseries #3}\enspace{\small\color{black!55}(p.#2)}\par\nopagebreak\smallskip}
+\newcommand{\exref}[1]{\textcolor{extag}{\textbf{\sffamily 例 #1}}}
+
+\newcommand{\lec}[1]{{\small\color{black!55}（講義 p.#1）}}
+\newcommand{\supp}{{\small\color{black!55}〔講義未提・課本補充〕}}
+\newcommand{\detail}{{\small\color{black!55}〔講義略寫・詳細推導〕}}
+\renewcommand{\thesection}{18.\arabic{section}}
+
+\newcommand{\rfig}[3]{\begin{center}\includegraphics[width=#2\linewidth]{../fig/ch18/fig18_#1.png}\\[0.1em]{\small\sffamily 圖 18.\number#1\quad #3}\end{center}}
+\newcommand{\Rsq}{R_{\square}}
+\newcommand{\VTH}{V_{TH}}
+
+\begin{document}
+\begin{center}{\LARGE\bfseries\sffamily ECD 單元複習講義：CMOS Processing Technology（CMOS 製程技術）}\\[0.3em]{\large 依課程講義〈Chapter 18 CMOS Processing Technology〉（李俊興）架構重編，並以 Razavi Ch.~18（pp.~712--732）補充}\end{center}
+
+\textbf{閱讀說明}：章節順序與課程講義的 Outline 一致：講義把課本 18.1--18.8 濃縮成三節，對應關係是 本講義 18.1 Fabrication processes $=$ 課本 18.1--18.6、本講義 18.2 Device fabrication $=$ 課本 18.7、本講義 18.3 Latch-up $=$ 課本 18.8。講義涵蓋整章，所以課本 3 個 Examples 全部收錄，沒有「講義範圍外」附錄。\lec{x} 是課程講義的 PDF 頁碼（與投影片右下角印的頁碼相同）；圖片與「p.xxx」是課本頁碼。\supp 表示講義沒有提到、從課本補上的例題或內容；\detail 表示講義只列結果或只有手寫筆記，這裡補完整推導。講義上的手寫筆記以「講義手寫：」帶出並補成完整句子。
+
+\textbf{記號約定}：$\Rsq$ 是 sheet resistance（片電阻），單位 $\Omega/\square$（ohms per square）；FOX = field oxide（場氧化層）；S/D = source/drain；PR = photoresist（光阻）；$C_{ox}=\varepsilon_{ox}/t_{ox}$（單位面積閘極電容）。$R_{tot}$ 是 MOS 電容整條通道的電阻，$R_S$ 是等效串聯電阻。電容單位 aF $=10^{-18}$\,F（講義寫作 ``af''）。latch-up 一節的 $R_1$、$R_2$ 是 n-well 與基板的寄生電阻，和 n-well resistor 一節的 $R_1$（電路中的電阻）不同。圖片除特別註明外皆截取自課本；課本 Examples 以 \extag{18.x} 標籤開頭、獨立成段，內文提到時以 \exref{18.x} 標示；章末習題寫成「習題 18.x」，題號會與例題重疊，請注意區分。
+
+\begin{takeaway}[考試重點地圖]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{Lithography 與光罩數} \lec{7--8, 15--19}：一個 lithography sequence $=$ 一張光罩 $+$ 三個步驟；正／負光阻的差別；front-end 4 張（n-well、active、poly、S/D）$+$ 每層金屬 2 張（contact/via $+$ metal）$+$ passivation（習題 18.1）。
+  \item \textbf{各製程步驟「為什麼」} \lec{9--12, 17--19}：gate oxide 要慢長、要乾淨；retrograde n-well；channel-stop implant 防止 field transistor 漏電；7--9° 傾斜避免 channeling；\textbf{self-aligned} S/D；oxide spacer 讓 silicide 也自我對準；小 contact 避免 contact spiking。
+  \item \textbf{製程錯誤 $\to$ 電路症狀} \supp：章末習題 18.2--18.9 全是這種題型（例如 channeling 使 $\VTH$ 偏低、$t_{ox}$ 偏厚使 $g_m$ 下降、spiking 讓接面短到 substrate／n-well）。
+  \item \textbf{Passive devices} \lec{20--22}：silicide-block poly 電阻（多一張光罩、$\pm20\%$、低 $C_{par}$）、n-well 電阻（$1\,\text{k}\Omega/\square$、會隨電壓變）、MOS 電容 $\tau=\dfrac{L^2}{4\mu(V_{GS}-\VTH)}$（分佈效應再除以 3）、金屬 sandwich 電容（線性但 $C_p\approx5$--$10\%$）；\exref{18.1}、\exref{18.2}。
+  \item \textbf{Interconnects 與 Latch-up} \lec{23, 25}：IR drop 造成的電流誤差 $\propto N^2$（\exref{18.3}）、electromigration 約 2\,mA/$\mu$m、線電容經驗式 (18.11)；latch-up 的寄生 pnp/npn 正回授與對策。
+\end{enumerate}
+專題資料夾中沒有本章的考古題，最後一節依先前的約定整理\textbf{全部章末習題 18.1--18.12}，數值皆以 Python 驗算。
+\end{takeaway}
+
+% =====================================================================
+\section{Fabrication Processes：四類基本操作疊出 MOS 結構 \lec{3--13}}
+
+\subsection{NMOS and PMOS Structure：一切都建在 p-substrate 上 \lec{4}}
+
+講義手寫在 ``fabrication issues'' 底下畫線：電路效能的許多限制（matching、寄生電容、漏電、可靠度）其實來自製程，這是電路設計者要懂製程的原因。從 Fig.~18.1 的剖面看，p-type 基板（wafer）是地基，上面依序做出 n-well、S/D、gate oxide、polysilicon、substrate／well ties（$p^+$、$n^+$ 接點）與金屬導線。現代 CMOS 有超過 200 道步驟，但都可以歸成四類操作（講義用大括號把它們框成一組）：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{Wafer processing}：做出正確型態的基板。
+  \item \textbf{Photolithography}：精準定義每個區域的形狀。
+  \item \textbf{Oxidation、deposition、ion implantation}：把材料「加」到晶圓上。
+  \item \textbf{Etching}：把材料「去掉」。
+\end{enumerate}
+課本另外提醒，很多步驟需要熱處理（heat treatment），也就是把晶圓放進爐管跑一個溫度循環。課本也列了讀完本章應能回答的六個問題（區域如何精準定義、n-well 和 S/D 如何做、gate oxide 和 poly 如何做、poly 如何對準 S/D、contact 如何開、金屬如何沉積），可以當成自我檢查清單。\supp
+
+\rfig{01}{0.62}{MOS 元件的上視圖與 AA$'$ 剖面（p.713）}
+
+\subsection{Sheet Resistance：$\Rsq=\rho/t$，佈局只能決定「幾格」 \lec{5} \detail}
+
+長方形導體的電阻
+\begin{align*}
+R=\frac{\rho L}{W\,t}=\underbrace{\frac{\rho}{t}}_{\Rsq}\cdot\frac{L}{W}\qquad\Rightarrow\qquad \boxed{R=\Rsq\cdot\frac{L}{W}}
+\end{align*}
+$\rho$ 和厚度 $t$ 由材料與製程決定，佈局改不了（講義手寫：$t$ fixed、$\rho$ fixed）；設計者只能決定 $L/W$，也就是「這條線有幾個正方形（squares）」。因為 $W=L$ 時 $R=\Rsq$，所以單位寫成 $\Omega/\square$。
+
+講義手寫畫了三種情況（$\Rsq=10\,\Omega/\square$）：一個任意大小的正方形是 $10\,\Omega$；$2\times2$ 個小正方形拼成的大正方形，等於兩個 $20\,\Omega$ 並聯，仍是 $10\,\Omega$；兩個正方形串成一條（$L/W=2$）是 $20\,\Omega$。\textbf{重點是正方形大小不影響電阻}。課本例子：$\Rsq=10\,\Omega/\square$、$W=2\,\mu$m、$L=20\,\mu$m，$R=10\times(20/2)=100\,\Omega$，可以說「這條線有 10 squares 長」。
+
+\subsection{Wafer Processing：Czochralski 法長出單晶 ingot \lec{6}}
+
+晶圓必須是缺陷（差排 dislocation、雜質）很少的單晶矽（講義手寫：very small no.\ of defects）。\textbf{Czochralski method}：把單晶矽的種晶（seed）浸入熔融矽（講義手寫：molten silicon），邊旋轉邊慢慢拉起，長成單晶圓柱狀晶棒（single-crystal cylindrical ingot），再切片成晶圓。摻雜直接加在熔融矽中，以得到所需電阻率。切片後要拋光、化學蝕刻，去除切割造成的表面損傷。
+
+典型數字：直徑 $>30$\,cm（12 吋；講義手寫：下一代 18 吋 $\Rightarrow D\approx45$\,cm）、$\rho=0.05$--$0.1\,\Omega\cdot$cm、厚度約 500--1000\,$\mu$m（製程結束後會磨薄到幾百微米）。
+
+\begin{center}\includegraphics[width=0.36\linewidth]{../fig/ch18/lec18_czochralski.png}\\[0.1em]{\small\sffamily Czochralski 長晶示意（講義 p.6，引自 Neamen，含講義手寫）}\end{center}
+
+\subsection{Photolithography：一層佈局 $=$ 一張光罩 $=$ 一個 lithography sequence \lec{7--8}}
+
+Lithography 是把佈局資訊轉移到晶圓上的第一步。佈局可以拆成好幾個 layer（Fig.~18.2）：n-well、active、poly、contact、metal 1。其中 \textbf{active（diffusion）layer} 同時包含 S/D 區域，以及當作 substrate tie、well tie 的 $p^+$／$n^+$ 開口（講義手寫：form active devices）。
+
+\rfig{02}{0.55}{組成 Fig.~18.1 的五個 layer（p.714）}
+
+以 n-well 為例（Fig.~18.3）：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 用電子束把圖形寫在透明玻璃光罩（glass mask）上，n-well 區域是不透光的多邊形。
+  \item 晶圓上塗一層光阻（photoresist）；實務上會先長一層薄氧化層保護表面。
+  \item 光罩對準後用 UV 光曝光：受光區光阻變硬（harden），光罩遮住的區域維持軟（soft）。
+  \item 蝕刻掉軟的光阻，露出矽表面（exposed silicon），接著就能在這裡做 n-well。
+\end{enumerate}
+講義手寫總結：\textbf{one mask, three steps}（塗光阻、對準曝光、蝕刻光阻）。所以 Fig.~18.2 至少需要 5 張光罩、5 個 lithography sequence。
+
+\rfig{03}{0.6}{(a) 玻璃光罩，(b) 塗光阻，(c) 選擇性 UV 曝光，(d) 蝕刻後露出矽（p.715）}
+
+\textbf{兩種光阻}：
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Negative photoresist}：受光的地方變硬（留下來）。
+  \item \textbf{Positive photoresist}：\textbf{沒}受光的地方變硬（留下來）。
+\end{itemize}
+同一張光罩配上不同光阻，可以得到互補的圖形；S/D 步驟正是利用這點（見 18.2 節）。
+
+光罩數直接影響成本：每張光罩要價數萬美元，lithography 又慢又貴。早期 CMOS 約 7 張光罩，現代約 30 張；單顆 IC 成本仍低，是因為電晶體密度與晶圓尺寸持續增加。\supp
+
+\subsection{Oxidation：SiO$_2$ 是閘極介電層、保護層、也是隔離 \lec{9}}
+
+矽的獨特優點是能在表面長出非常均勻、應力很小的氧化層，gate oxide 可以薄到幾十 \AA（只有幾層原子）。做法是把矽放在約 $1000^\circ$C 的氧化氣氛中「長」出 SiO$_2$，速率取決於氣氛種類與壓力、溫度、矽的摻雜。
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Gate oxide 最關鍵}：$t_{ox}$ 同時決定電流能力與可靠度，必須控制在幾個百分比內（課本例：相距 20\,cm 的兩顆電晶體，$t_{ox}$ 差異要小於幾 \AA），所以要非常均勻、慢慢長。
+  \item \textbf{Cleanness}：氧化層下方矽表面的乾淨程度影響載子遷移率（講義手寫：affects the mobility），進而影響電流、$g_m$ 與雜訊。
+  \item SiO$_2$ 在許多步驟中當保護層（protective coating）。
+  \item \textbf{Field oxide（FOX）}：元件之間的厚氧化層，提供元件隔離，也是上層導線的地基（講義手寫在 Fig.~18.4 上畫了一條跨過 FOX 的 poly interconnect）。
+\end{itemize}
+
+\rfig{04}{0.5}{Field oxide（p.715）}
+
+\subsection{Ion Implantation：劑量看強度與時間，深度看能量 \lec{10}}
+
+摻雜原子被加速成高能、聚焦的離子束，打進沒有保護層遮住的區域（Fig.~18.5(a)）。講義手寫：
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{劑量（dosage）}由束流強度（intensity，單位時間單位面積的離子數，no.\ ions/m$^2\cdot$s）與植入時間（duration）決定。
+  \item \textbf{植入深度}由離子能量決定。
+\end{itemize}
+
+\textbf{Retrograde profile}：能量夠高時，摻雜濃度的峰值出現在表面下方（Fig.~18.5(b)）。這對 n-well 有兩個好處：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 底部濃度高 $\Rightarrow$ 電阻率低 $\Rightarrow$ well 的寄生電阻 $R_1$ 小，降低 latch-up 的機會（見 18.3 節）。
+  \item 表面濃度低 $\Rightarrow$ PMOS 的 S/D 接面空乏區較寬（講義手寫：larger depletion region width）$\Rightarrow$ 接面電容 $C_j\propto1/W_{dep}$ 較小。
+\end{enumerate}
+
+\rfig{05}{0.55}{(a) 離子植入，(b) retrograde 濃度分佈（p.716）}
+
+\subsection{Channel-Stop Implant 與 Annealing：抬高 field transistor 的 $\VTH$ \lec{11}}
+
+Fig.~18.6(a) 中，若一條 poly 導線跨過兩顆 NMOS 之間的 FOX，那麼 $M_1$ 的 $n^+$、$M_2$ 的 $n^+$ 加上 FOX 和 poly 線就構成一顆寄生 NMOS（講義手寫：NMOS transistor），稱為 field oxide transistor。它的閘極氧化層很厚、$\VTH$ 很大，但只要導線電位夠高，仍可能微微導通，在 FOX 下方形成反轉層，造成 $M_1$ 與 $M_2$ 之間的漏電 $I_{leak}$（講義手寫：large $\VTH$, but can be turned on $\to I_{leak}$）。
+
+\textbf{對策}：在長 field oxide 之前先做 \textbf{channel-stop implant}（又稱 field implant），植入 p 型摻雜（講義手寫：p-type）提高 FOX 下方的基板濃度，把 field transistor 的 $\VTH$ 拉到非常大（講義手寫：$\VTH\uparrow$）。
+
+\rfig{06}{0.55}{(a) 場區反轉造成的漏電，(b) channel-stop implant（p.717）}
+
+\textbf{Annealing}：離子植入會嚴重破壞晶格，所以要把晶圓加熱到約 $1000^\circ$C、15--30 分鐘，讓晶格鍵結重新形成。課本補充 \supp：annealing 也會讓摻雜往各方向擴散，例如 S/D 側向擴散到閘極下方形成 overlap（這就是 $L_D$ 與 $C_{GD,ov}$ 的來源），因此通常所有植入做完後只 anneal 一次。
+
+\subsection{Channeling：傾斜 7--9° 讓濃度分佈可預測 \lec{12}}
+
+若離子束方向剛好對齊晶格軸，離子會沿著晶格間的「通道」鑽得很深（channeling），深度分佈難以精確控制（講義手寫：not easy to be precisely controlled）。對策是把離子束或晶圓傾斜 7--9°，得到可預測的分佈。代價：傾斜使植入對左右不對稱，影響電晶體 matching，佈局時要注意（Ch.~19）。
+
+\rfig{07}{0.62}{(a) channeling 效應，(b) 傾斜植入避免 channeling（p.717）}
+
+\subsection{Deposition and Etching \lec{13}}
+
+需要沉積的材料包括 poly、層間介電層、金屬（講義手寫：poly, dielectrics, metals, \ldots）。在厚介電層上長 poly 常用 \textbf{CVD}（chemical vapor deposition）：晶圓放在充滿特定氣體的爐管裡，氣體經化學反應生成所需材料；現代製程用低壓 CVD 以提高均勻度。
+
+蝕刻依速度、精度、選擇比與材料選擇：
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Wet etching}：泡化學溶液，精度低。
+  \item \textbf{Plasma etching}：用電漿氣體轟擊，精度高。
+  \item \textbf{RIE}（reactive ion etching）：用氣體產生的離子轟擊晶圓。
+\end{itemize}
+課本舉例 \supp：contact 窗口可能只有 $0.3\,\mu\text{m}\times0.3\,\mu$m、深 $2\,\mu$m，這種高深寬比必須用高精度蝕刻。
+
+% =====================================================================
+\section{Device Fabrication：front-end 做電晶體，back-end 接線 \lec{14--23}}
+
+\subsection{MOS Device Fabrication：完整製程順序 \lec{15--16}}
+
+Fig.~18.8 的步驟與光罩（講義手寫的標註以括號附上）：
+\begin{enumerate}[leftmargin=2.2em,label=(\alph*)]
+  \item 約 1\,mm 厚的 p 型晶圓清洗拋光後，長一層薄 SiO$_2$ 當保護層（講義手寫：protective coating）。
+  \item \textbf{n-well mask}：lithography 後植入 n 型摻雜做 n-well。
+  \item 去除光阻與氧化層。
+  \item 疊上 SiO$_2$／Si$_3$N$_4$／\textbf{positive} 光阻，用 \textbf{active mask} 曝光，只露出「電晶體之間」的區域（講義手寫：active mask、positive photoresist）；接著做 channel-stop implant。
+  \item 去光阻後在露出的區域長厚氧化層形成 FOX，再移除 nitride 與 oxide。Si$_3$N$_4$ 擋住氧氣，所以底下（將來的電晶體區）不會長氧化層（講義手寫：Si$_3$N$_4$ 是 oxidation mask）。
+  \item 長 gate oxide（課本：慢速、低壓 CVD），之後做 \textbf{threshold-adjust implant}（講義手寫標了順序：1 gate oxide、2 threshold-adjust）。原因是原生（native）元件的 $\VTH$ 偏負：$V_{THN}\approx0$、$V_{THP}\approx-1$\,V；植入在表面形成一薄層摻雜，把 NMOS 與 PMOS 的 $\VTH$ 都往\textbf{正}方向推。
+  \item 沉積 poly，用 \textbf{poly mask} 定義閘極（講義手寫：poly serves as a conductor）。poly 長在 SiO$_2$ 上無法形成單晶，但它只當導體，非晶性不重要；通常會多一道植入降低電阻（幾十 $\Omega/\square$）。
+  \item \textbf{S/D mask} $+$ \textbf{negative} 光阻：露出 NMOS 的 S/D 與 n-well tie，做 $n^+$ 植入。這道植入也打進 poly，讓 poly 電阻下降（講義手寫：$R_{poly}\downarrow$）。
+  \item \textbf{同一張 S/D mask} $+$ \textbf{positive} 光阻：露出 PMOS 的 S/D 與 substrate tie，做 $p^+$ 植入（講義手寫：same mask）。
+\end{enumerate}
+
+\rfig{08}{0.82}{MOS 元件的製程順序（p.719）}
+
+\textbf{為什麼 (h)(i) 可以共用一張光罩？} \detail\ 負光阻在受光處留下、正光阻在不受光處留下，同一張光罩配兩種光阻會得到剛好互補的開口：第一次開出 $n^+$ 區，第二次開出其餘的 $p^+$ 區。省一張光罩就省一筆成本。
+
+\subsection{Self-Aligned Structure：先做閘極再植入 S/D \lec{17}}
+
+若先做 $n^+$ 接面再放閘極（Fig.~18.9(a)，講義手寫：if junctions were created first），poly 光罩對 S/D 的對準就變得極度關鍵（講義手寫：alignment critical）：即使偏移只是通道長度的一小部分，源極（或汲極）與閘極之間就可能出現縫隙，通道斷開（open channel）。
+
+反過來，Fig.~18.8 的順序是先做 poly 閘極，再以閘極本身當遮罩植入 S/D，接面剛好落在閘極邊緣：\textbf{self-aligned}。對準偏移只會讓一側接面略窄、另一側略寬，通道一定連續（講義手寫：no open channel even with misalignment）。早期 CMOS 用 (a) 的做法，後來發現自我對準結構更容易微縮。
+
+\rfig{09}{0.55}{(a) 先做 $n^+$ 再沉積 poly，(b) self-aligned 結構（p.720）}
+
+\subsection{Back-End Processing：silicide 與 oxide spacer \lec{18}}
+
+講義手寫在標題旁寫 ``Front-end processing''：前面做電晶體的步驟稱為 front-end，接下來提供接點與導線的步驟稱為 \textbf{back-end}。
+
+\textbf{Silicidation}：摻雜 poly 與 S/D 的片電阻約幾十 $\Omega/\square$，太大。在 poly 與 active 區（S/D、substrate／well ties）上覆蓋一層高導電材料（如 titanium silicide TiSi$_2$ 或 tungsten），可把 $\Rsq$ 降低約一個數量級（講義寫作 $\sim\times10$）。自我對準的 silicide 稱為 \textbf{salicide}（self-aligned silicide）。
+
+\textbf{Oxide spacer}：在 poly 閘極兩側先做氧化物側壁。沒有 spacer 時，閘極上的 silicide 可能與 S/D 上的 silicide 連在一起，造成 gate--source/drain 短路；有 spacer 隔開，silicide 也成為自我對準製程（講義手寫在圖上圈出：won't be shorted）。
+
+\rfig{10}{0.6}{(a) oxide spacer，(b) silicide（p.721）}
+
+\subsection{Contact and Metal Fabrication：每層金屬兩張光罩 \lec{19}}
+
+\begin{enumerate}[leftmargin=2.2em]
+  \item 覆蓋 0.3--0.5\,$\mu$m 厚的氧化層，用 \textbf{contact mask} 做 lithography，再以 plasma etching 開出 contact holes（Fig.~18.11(a)）。因為可靠度，閘極 poly 的 contact 不放在閘極（通道）正上方。
+  \item 全面沉積 metal 1（鋁或銅），用 \textbf{metal 1 mask} 蝕刻出導線（Fig.~18.11(b)）。
+  \item 更高層金屬重複同樣步驟：每多一層金屬要 2 張光罩（via $+$ metal）。金屬之間的接點稱為 \textbf{via}，以和第一層的 contact 區分。所以 5 層金屬的 back-end 就有 10 張光罩。
+  \item 最後覆蓋一層玻璃／\textbf{passivation}（例如 Si$_3$N$_4$），保護表面不受後續搬運與切割損傷；再用 \textbf{passivation mask} 只在 bond pad 上開口，讓封裝可以接線（講義手寫：passivation mask）。
+\end{enumerate}
+
+\rfig{11}{0.55}{Contact 與金屬製程（p.722）}
+
+\textbf{Contact spiking}：若 contact 窗口很大，鋁直接大面積接觸 active 區，金屬會「吃」進摻雜區，最後穿過接面到達 bulk，把二極體短路（講義手寫：shorting the diode）。所以大面積要接觸時，用\textbf{許多個固定尺寸的小 contact}，而不是一個大 contact；contact／via 的尺寸由可靠度規則固定，佈局者不能放大或縮小。
+
+\rfig{12}{0.6}{(a) 大 contact 造成 spiking，(b) 用小 contact 避免 spiking（p.722）}
+
+\subsection{Polysilicon Resistors：silicide block，多一張光罩 \lec{20}}
+
+數位 CMOS 製程原本只提供 NMOS／PMOS，要等一兩年、多次修改後才會變成提供高品質被動元件的「analog process」。用數位製程做類比時只能借用現成結構，主要問題是\textbf{數值隨晶圓變動}。\supp
+
+常見做法是在 poly 上局部擋住 silicide（\textbf{silicide block}），讓中間保留摻雜 poly 的電阻率（Fig.~18.13）：
+\begin{itemize}[leftmargin=1.5em]
+  \item 需要多一張光罩與一次 lithography（講義手寫：need additional mask）。
+  \item $\Rsq\approx50$ 到幾百 $\Omega/\square$；poly 摻雜由多道植入決定，並非目標值，所以晶圓間、批次間變動可達 $\pm20\%$。
+  \item 兩端保留 silicide，contact resistance 比金屬直接接摻雜 poly 低很多。講義手寫：$\Delta R_{tot}=\Delta R_{poly}+\Delta R_{c1}+\Delta R_{c2}$，接觸電阻小，它的變動也小，因此電阻值定義更準、匹配（matching）更好。
+  \item 對基板電容小（講義手寫：low $C_{par}$）：bottom plate 約 90\,aF/$\mu$m$^2$、fringe 約 100\,aF/$\mu$m。
+  \item 很線性，尤其是長電阻。缺點是變動大、光罩成本、製程複雜。
+\end{itemize}
+
+\rfig{13}{0.35}{使用 silicide block 的 poly 電阻（p.723）}
+
+\subsection{N-Well Resistors：值大但不準，且會隨電壓變 \lec{21}}
+
+純數位製程中，silicided poly、silicided $p^+$／$n^+$ active、n-well、金屬層都能當電阻。n-well 電阻（Fig.~18.14）$\Rsq\approx1\,\text{k}\Omega/\square$，但隨製程可變動數十個百分比（講義手寫：約 40\%），只適合\textbf{絕對值不重要}的地方（講義手寫：use when its absolute value is not critical）。
+
+\rfig{14}{0.35}{n-well 做成的電阻（p.724）}
+
+例子（Fig.~18.15）：CS 級用 $C_1$ 擋前一級的 DC，偏壓由 $M_0$、$I_0$ 提供。在 $X$ 與 $Y$ 之間插入 $R_1$，把訊號路徑和 $M_0$ 的低阻抗（與雜訊）隔開；$R_1$ 只要夠大就好，精確值不重要。
+
+\rfig{15}{0.3}{n-well 電阻用在耦合網路（p.724）}
+
+\textbf{缺點：寄生電容大、與電壓有關}（Fig.~18.16）。n-well 與 p-substrate 之間有空乏區，電容沿著電阻分佈（且不均勻）。粗略的 lumped model 把總電容一半放一端、一半放另一端（$C_1$、$C_2$；講義手寫：lumped model）。講義手寫的因果鏈：$V_{out}$ 改變 $\to$ 空乏區寬度改變 $\to$ 電阻有效截面（well 的有效深度 $w$）改變 $\to$ $R_1$ 改變，所以 $R_1$ 值與 $V_{out}$ 有關，是非線性電阻。
+
+\rfig{16}{0.75}{使用 n-well 電阻的 CS 級：空乏區與 lumped model（p.724）}
+
+金屬層片電阻只有 30\,m$\Omega/\square$（頂層）到 100\,m$\Omega/\square$（底層），類比常用的電阻值用金屬做不切實際。\supp
+
+\subsection{Capacitors：MOS 電容密度高但非線性，金屬電容線性但佔面積 \lec{22}}
+
+類比設計關心電容的三個參數：\textbf{對基板的寄生電容}、\textbf{單位面積電容（密度）}、\textbf{非線性}。
+
+\textbf{MOS 電容}（Fig.~18.17）：S、D 接在一起當一端，閘極當另一端。
+\begin{itemize}[leftmargin=1.5em]
+  \item 電壓小時沒有通道，電容是 $C_{ox}$ 與 $C_{dep}$ 串聯（小）；電壓差超過 $\VTH$ 後趨近 $C_{ox}$（大）。
+  \item 強反轉下密度很高，因為 gate oxide 是製程中最薄的層（講義手寫：$C_{ox}$ very thin $\to$ C density high）。
+  \item bottom-plate 寄生（S/D 接面）只有 $C_{gate}$ 的 10--20\%。
+  \item 即使在強反轉，$C$ 仍隨 $V_C$ 改變，不適合高精度電荷轉移（講義手寫：not suitable for high-accuracy design）。
+\end{itemize}
+
+\rfig{17}{0.6}{(a) MOSFET 接成電容，(b) 非線性 C/V 特性（p.725）}
+
+\exhead{18.1}{725}{MOS 電容做 $\times2$ 放大器的失真 \supp}
+\rfig{18}{0.7}{用 MOS 電容實作的精確 $\times2$ 電路（p.725）}
+Sec.~13.3.3 的 multiply-by-two 電路中，$C_1$ 改用 NMOS 電容、$C_2$ 是線性電容。設 $V_{in}$ 比地低超過 $\VTH$，取樣時 $C_1$ 在強反轉。進入放大模式時 $C_1$ 兩端電壓趨近 0，所存電荷全部轉到 $C_2$。若 $C_1$ 線性，$Q=C_1V_{in}$，得 $V_{out}=V_{in}(1+C_1/C_2)=2V_{in}$（$C_1=C_2$）。但 $C_1$ 隨電壓變化，只能寫 $dQ=C_1\,dV$：
+\begin{align*}
+Q_{transferred}=\int_0^{V_{in}}C_1(V)\,dV\quad\Rightarrow\quad
+\boxed{V_{out}\approx V_{in}+\frac{1}{C_2}\int_0^{V_{in}}C_1\,dV}\tag{18.1}
+\end{align*}
+也就是 C/V 曲線下的面積（Fig.~18.18(b) 的灰色區），比線性情況（矩形 $C_{ox}V_{in}$）小，且面積對 $V_{in}$ 不是線性關係 $\Rightarrow$ 增益小於 2，且隨輸入大小改變 $\Rightarrow$ 失真。
+
+\textbf{MOS 電容的串聯電阻} \lec{22} \detail\quad 閘極電阻可用佈局壓低，主要是\textbf{通道電阻}。整條通道電阻 $R_{tot}=[\mu C_{ox}(W/L)(V_{GS}-\VTH)]^{-1}$（$V_{DS}=0$ 的 triode 電阻；講義手寫：$V_{DS}=0$\,V）。電荷從 S、D 兩端同時進出，最遠的點在通道中央，所以等效為兩段 $R_{tot}/2$ 並聯（Fig.~18.19）：$R_S=(R_{tot}/2)\|(R_{tot}/2)=R_{tot}/4$。
+
+\rfig{19}{0.55}{MOS 電容的通道電阻（p.726）}
+
+\begin{derivationbox}[完整推導：MOS 電容的本徵時間常數與 $Q$ 值]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{時間常數}：$C_{ch}=WLC_{ox}$，
+  \begin{align*}
+  \tau=\frac{R_{tot}}{4}C_{ch}
+  =\frac{1}{4\mu C_{ox}(W/L)(V_{GS}-\VTH)}\cdot WLC_{ox}
+  \quad\Rightarrow\quad\boxed{\tau=\frac{L^2}{4\mu(V_{GS}-\VTH)}}\tag{18.4}
+  \end{align*}
+  $W$ 和 $C_{ox}$ 都消掉了：$\tau$ 只由 $L$ 與 overdrive 決定。
+  \item \textbf{分佈效應}：電阻與電容沿通道分佈，實際 $\tau$ 是上式的 $1/3$（講義手寫：consider distributed effect $\to\tau/3$）。
+  \item \textbf{$Q$ 值}：$Q=\dfrac{1/(\omega C)}{R_S}=\dfrac{1}{\omega R_SC}$。經驗法則取 $Q>10$，即 $\boxed{R_S<\dfrac{0.1}{\omega C}}$（講義手寫：$R_S\ll1/(\omega C_{ch})\Leftrightarrow\omega\tau\ll1$）。
+  \item \textbf{佈局含意}：固定 overdrive，要降低 $R_S$ 就要縮小 $L$。講義手寫的例子：把一個 $W\times L$ 的方塊改成 4 根 $W\times\frac{L}{4}$ 的手指並聯（總面積、總電容不變），每根 $R_{tot}$ 變成 $\frac14$，4 根並聯再變 $\frac14$，所以
+  \[R_S\to\frac{1}{4}\cdot\frac{1}{4}R_S=\frac{1}{16}R_S,\qquad \tau\propto L^2\to\frac{\tau}{16}.\]
+\end{enumerate}
+\end{derivationbox}
+
+因此 MOS 電容通常畫成許多\textbf{寬而短}的手指並聯，而不是正方形（Fig.~18.20，講義手寫：desire $L_{min}$、wide, short device）。代價是 S/D 接面周長變多，對基板的接面電容較大（講義手寫：higher $C_j$ to the sub），面積也稍大。
+
+\rfig{20}{0.6}{用寬而短的 MOS 手指降低通道電阻（p.726）}
+
+\textbf{金屬 sandwich 電容}（Fig.~18.21）：需要線性電容時，把多層金屬交錯接成 $C=C_1+\cdots+C_4$。它是線性的，但層間介電層很厚，所以仍要大面積（講義手寫：linear cap but large area）；更麻煩的是最底層對基板的寄生 $C_p$ 不小，約為總電容的 5--10\%（講義手寫：significant）。Ch.~19 會詳細討論。
+
+\rfig{21}{0.22}{用多層金屬做的線性電容（p.727）}
+
+\exhead{18.2}{727}{AC 耦合電容放在哪一側？寄生 $C_P$ 的影響（新觀察） \supp}
+\rfig{22}{0.6}{兩種 AC 耦合接法（p.727）}
+輸入電容為 $C_{in}$ 的放大器要經耦合電容 $C_C$ 接到輸出電阻為 $R_{out}$ 的前級，允許訊號最多衰減 20\%，比較 $C_P=0.5C_C$ 與 $0.2C_C$（$C_P$ 是 $C_C$ 的 bottom-plate 寄生）。
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{(a) $C_P$ 在前級那側（節點 $X$ 由 $R_{out}$ 驅動）}：$C_P$ 只是負載，不參與分壓。
+  \[A_v=\frac{C_C}{C_C+C_{in}}\ge0.8\ \Rightarrow\ C_C\ge4C_{in}.\]
+  取 $C_C=4C_{in}$，節點 $X$ 看到的總電容是 $C_P+C_C\|C_{in}=C_P+\frac{4C_{in}\cdot C_{in}}{5C_{in}}=C_P+0.8C_{in}$：
+  \[C_P=0.5C_C=2C_{in}\Rightarrow\tau=\boxed{2.8R_{out}C_{in}};\qquad C_P=0.2C_C=0.8C_{in}\Rightarrow\tau=\boxed{1.6R_{out}C_{in}}.\]
+  \item \textbf{(b) $C_P$ 在放大器輸入那側}：$C_P$ 與 $C_{in}$ 並聯，一起參與電容分壓：
+  \[A_v=\frac{C_C}{C_C+C_{in}+C_P}=\frac{1}{1+\alpha+C_{in}/C_C}<\frac{1}{1+\alpha},\quad C_P=\alpha C_C.\]
+  要 $A_v\ge0.8$ 必須 $\alpha<0.25$；所以 $C_P\ge0.25C_C$ 時，\textbf{不論 $C_C$ 多大}都做不到 20\% 以內的衰減（$0.5C_C$ 與 $0.2C_C$ 兩個例子中，前者無解；後者 $\alpha=0.2$ 需要 $\frac{1}{1.2+C_{in}/C_C}\ge0.8\Rightarrow C_C\ge20C_{in}$，本講義補算）。
+\end{enumerate}
+\textbf{結論}：(1) 電容的 bottom plate 要接在被低阻抗驅動的那一側，(a) 一般較好；(2) 加耦合電容（例如為了隔離偏壓）會顯著拖慢速度。
+
+\subsection{Interconnects：$R$ 造成 IR drop 與延遲，$C$ 靠經驗式或 EM 模擬 \lec{23}}
+
+新一代製程需要更多金屬層。導線的串聯電阻 $R_s$ 與並聯電容 $C_p$ 會影響效能（講義手寫：parasitics），常需要在佈局與電路設計之間反覆迭代：
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{IR drop}：電源、地線上的 DC 與暫態壓降。
+  \item \textbf{長訊號線的延遲}：分佈式 RC（講義手寫：distributed RC）。
+  \item 片電阻：頂層（最厚）約 30\,m$\Omega/\square$（講義手寫：UTM $=$ ultra-thick metal layer），底層約 100\,m$\Omega/\square$。這是低頻值；頻率升高時因 skin effect 電阻會變大（講義手寫：$f\uparrow\to R\uparrow$）。
+\end{itemize}
+
+\exhead{18.3}{728}{D/A 轉換器電流源的地線電阻：誤差 $\propto N^2$（重要新觀察） \supp}
+\rfig{23}{0.65}{D/A 轉換器中地線電阻的影響（p.728）}
+$N$ 個相同的 NMOS 電流源（$W/L$ 相同、閘極接 $V_b$），相鄰兩顆之間的地線有小電阻 $r$。估計 $I_N$ 與 $I_1$ 的差異。
+
+$r$ 很小時各電流近似相等 $I_1\approx\cdots\approx I_N=I$，可畫成 Fig.~18.23(b)。地線上第 $k$ 段電阻流過的是它右邊所有電流源的總和；用疊加，節點 $N$ 的電壓為
+\begin{align*}
+V_N&=Ir+I(2r)+\cdots+I(Nr)=\frac{N(N+1)}{2}Ir \tag{18.6}
+\end{align*}
+$V_N$ 不大時各電晶體 $g_m$ 近似相同，源極被抬高 $V_N$ 等於 $V_{GS}$ 減少 $V_N$：
+\begin{align*}
+I_N&=I-g_mV_N=I\Big[1-g_mr\frac{N(N+1)}{2}\Big] \tag{18.9}
+\end{align*}
+同理 $V_1\approx N\cdot I\cdot r$（第一段電阻流過全部 $NI$），$I_1=I-g_mNIr$。兩者相減：
+\begin{align*}
+\boxed{\left|\frac{I_1-I_N}{I}\right|=g_mr\,\frac{N(N-1)}{2}} \tag{18.10}
+\end{align*}
+\textbf{重點}：誤差隨 $N^2$ 成長，地線必須夠寬以壓低 $r$（習題 18.11 是它的數值版）。
+
+\textbf{Electromigration}：電流密度很高時，鋁原子會「遷移」，留下空洞（void），經過數年長大成斷路（講義手寫：high current density $\to$ atom migrates $\to$ void $\to$ open ckt）。所以可靠度限制了最大電流密度，經驗值是每 $\mu$m 線寬 2\,mA（實際依金屬厚度而定，查 foundry 文件；暫態峰值可以高很多）。這決定了大電流導線（例如 $I_{D,max}$ 的電源線）的最小線寬。
+
+\textbf{寄生電容}：單一導線在基板上方有平行板電容與邊緣（fringe）電容，線很窄時兩者相當（Fig.~18.24）。單位長度總電容的經驗式（誤差約幾個百分比）：
+\begin{align*}
+\boxed{C=\epsilon\left[\frac{W}{h}+0.77+1.06\Big(\frac{W}{h}\Big)^{0.25}+1.06\Big(\frac{t}{h}\Big)^{0.5}\right]}\tag{18.11}
+\end{align*}
+第一項 $W/h$ 是平行板電容，其餘三項是 fringe。
+
+\rfig{24}{0.42}{導線的平行板電容與 fringe 電容（p.729）}
+
+上層金屬離基板遠（$h$ 大），單位寬度、單位長度的電容較小；但上層的最小線寬較大（講義手寫：wider），所以同樣長度下的最小電容只比下層小一點（Table 18.1）。
+
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+0.25\,$\mu$m 製程 & Poly & Metal 1 & Metal 2 & Metal 3 & Metal 4\\\midrule
+最小線寬（$\mu$m） & 0.25 & 0.35 & 0.45 & 0.50 & 0.60\\
+Bottom-plate 電容（aF/$\mu$m$^2$） & 90 & 30 & 15 & 9.0 & 7.0\\
+Fringe 電容（兩側，aF/$\mu$m） & 110 & 80 & 50 & 40 & 30\\
+\bottomrule
+\end{tabular}\\[0.2em]
+{\small\sffamily Table 18.1\quad 0.25\,$\mu$m 製程導線的最小線寬與電容（p.729）}
+\end{center}
+
+導線之間也有平行板與邊緣電容（Fig.~18.25），複雜佈局難以手算，實務上用電磁場求解器（講義手寫：extracted by EM simulation）或量測，並列在 process design manual 中。
+
+\rfig{25}{0.42}{複雜的導線結構（p.730）}
+
+\begin{trapbox}[常見陷阱：製程題的方向與數字]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{正／負光阻別記反}：negative 是「受光處留下」，positive 是「受光處被洗掉」。
+  \item \textbf{Threshold-adjust 讓 NMOS、PMOS 的 $\VTH$ 都往正方向移}：$V_{THN}$ 從約 0 升到正值，$V_{THP}$ 從約 $-1$\,V 往 0 移（$|V_{THP}|$ 變小）。植入量不足時兩者都「偏負」。
+  \item \textbf{MOS 電容的 $R_S$ 是 $R_{tot}/4$，不是 $R_{tot}$ 或 $R_{tot}/2$}；分佈效應再使 $\tau$ 除以 3。$\tau\propto L^2$，與 $W$ 無關。
+  \item \textbf{\exref{18.2} 的衰減公式依 $C_P$ 位置而不同}：$C_P$ 在驅動側只拖慢速度；在放大器輸入側才會降低增益。
+  \item \textbf{\exref{18.3} 的 $N(N+1)/2$ 與 $N(N-1)/2$}：前者是 $V_N$，後者是 $I_1$ 與 $I_N$ 的差。
+\end{enumerate}
+\end{trapbox}
+
+% =====================================================================
+\section{Latch-Up：寄生 pnp／npn 組成正回授 \lec{24--25}}
+
+課本背景 \supp：早期 MOS 技術只有 NMOS，功耗大；CMOS 因為邏輯閘靜態功耗為零而勝出，代價是光罩與步驟較多，並且出現 NMOS 製程沒有的 \textbf{latch-up}。
+
+\rfig{26}{0.8}{(a) CMOS 製程中的寄生 BJT，(b) 等效電路（p.730）}
+
+\textbf{寄生元件}（Fig.~18.26(a)，講義手寫標出 NMOS $M_2$、PMOS $M_1$）：
+\begin{itemize}[leftmargin=1.5em]
+  \item $Q_1$（pnp）：PMOS 的 $p^+$ 源極（射極）$-$ n-well（基極）$-$ p-substrate（集極），與 Ch.~12 bandgap 中用的寄生 pnp 相同。
+  \item $Q_2$（npn）：NMOS 的 $n^+$ 源極（射極）$-$ p-substrate（基極）$-$ n-well（集極）。
+  \item $R_1$：n-well 的電阻（$Q_1$ 基極到 $V_{DD}$ 的 well tie）；$R_2$：基板電阻（$Q_2$ 基極到地的 substrate tie）（講義手寫：$R_1$ n-well、$R_2$ p-substrate）。
+\end{itemize}
+
+兩個觀察：(1) 每顆 BJT 的基極必然接到另一顆的集極；(2) 因為 n-well 與基板電阻有限，$Q_1$、$Q_2$ 的基極分別經非零電阻接到 $V_{DD}$ 與地。所以等效電路是 Fig.~18.26(b) 的\textbf{正回授}迴路（講義手寫畫了迴圈箭頭）：
+\[
+V_X\uparrow\ \to\ I_{C2}\uparrow\ \to\ V_Y\downarrow\ \to\ |I_{C1}|\uparrow\ \to\ V_X\uparrow\ \to\cdots
+\]
+若迴路增益 $\ge1$，這個過程持續到兩顆 BJT 完全導通，從 $V_{DD}$ 抽出巨大電流，電路被「鎖住」（latched up），只能斷電解除。
+
+\textbf{觸發來源} \detail：$Q_1$、$Q_2$ 的基極分別經接面電容耦合到 $M_1$、$M_2$ 的汲極（講義手寫：$C_{DB1}$ 在 $Y$、$C_{DB2}$ 在 $X$）。汲極上的大電壓擺幅會注入位移電流（displacement current）
+\[
+i_X=C_{DB2}\,\frac{d(V_{D2}-V_X)}{dt},
+\]
+流過 $R_2$ 抬高 $V_X$，啟動正回授（講義手寫：$I_X$: $V$ swing at drains capacitively couples at $X$）。課本補充 \supp：常見情況是大型數位輸出 buffer，它們經大面積汲極接面電容把大電流灌進基板；另外地線 bond wire 上的暫態電壓會讓 source--bulk 二極體順偏，也會注入電流（Ch.~19）。
+
+\textbf{對策}：讓等效電路的迴路增益遠小於 1。
+\begin{itemize}[leftmargin=1.5em]
+  \item 製程端：選擇摻雜濃度與分佈（例如 retrograde n-well 讓 well 底部電阻小），壓低寄生電阻與 BJT 的電流增益。
+  \item 佈局端：放\textbf{足夠多、間距足夠小的 substrate contact 與 n-well contact}，把 $R_1$、$R_2$ 壓小（講義重點）；遵守 design manual 中的 latch-up 佈局規則。
+\end{itemize}
+\textbf{為什麼 $R$ 小就安全？} \detail\ 要讓 $Q_2$ 導通，注入電流必須在 $R_2$ 上產生約 0.7\,V 的 $V_{BE}$；$R_2$ 越小，需要的觸發電流越大，而且 $R_1$、$R_2$ 會分流 BJT 的基極電流，使有效迴路增益下降。
+
+% =====================================================================
+\section*{總整理表：製程步驟、光罩與對電路的影響}
+\noindent
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.0cm}>{\raggedright}p{2.6cm}X}
+\toprule
+步驟 & 光罩／光阻 & 目的與對電路的影響\tabularnewline\midrule
+n-well & n-well mask & PMOS 的 body；retrograde profile 降低 latch-up 與 $C_j$\tabularnewline
+Active $+$ channel-stop $+$ FOX & active mask、positive PR；Si$_3$N$_4$ 當氧化遮罩 & 隔離元件；channel-stop 抬高 field transistor $\VTH$，防止場區漏電\tabularnewline
+Gate oxide & 無 & $t_{ox}$ 決定 $C_{ox}$、電流、可靠度；表面乾淨度影響 $\mu$ 與雜訊\tabularnewline
+Threshold-adjust & （課本未提光罩） & native $V_{THN}\approx0$、$V_{THP}\approx-1$\,V 都往正方向調\tabularnewline
+Poly gate & poly mask & 閘極與局部導線；之後的 S/D 植入也降低 poly 電阻\tabularnewline
+$n^+$／$p^+$ S/D & 同一張 S/D mask，negative PR 再 positive PR & self-aligned，對準誤差不會斷開通道\tabularnewline
+Spacer $+$ silicide & 無（自我對準）；電阻區需 silicide-block mask & $\Rsq$ 降約 10 倍；spacer 防止 gate 與 S/D 短路\tabularnewline
+Contact、metal、via & 每層金屬 2 張 & 小而固定尺寸的 contact 防 spiking；electromigration 決定線寬\tabularnewline
+Passivation & passivation mask & 保護晶片，只在 pad 開口\tabularnewline
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\section*{比較表：CMOS 中可用的被動元件}
+\noindent
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.6cm}>{\raggedright}p{3.0cm}X}
+\toprule
+元件 & 典型值 & 優點與限制\tabularnewline\midrule
+Silicide-block poly 電阻 & 50 到數百 $\Omega/\square$ & 線性、寄生小（90\,aF/$\mu$m$^2$、100\,aF/$\mu$m）、兩端 silicide 使匹配好；$\pm20\%$，多一張光罩\tabularnewline
+n-well 電阻 & 約 1\,k$\Omega/\square$ & 值大；變動數十 \%、寄生電容大、隨電壓變；用在絕對值不重要處\tabularnewline
+Silicided poly／active & 幾 $\Omega/\square$ & 太小，很少當電阻\tabularnewline
+金屬 & 30--100\,m$\Omega/\square$ & 只當導線\tabularnewline
+MOS 電容 & 接近 $C_{ox}$（最密） & 寄生 10--20\%；非線性，需強反轉；$R_S=R_{tot}/4$，用寬短手指\tabularnewline
+金屬 sandwich 電容 & 低密度 & 線性；面積大，$C_p\approx5$--$10\%$\tabularnewline
+\bottomrule
+\end{tabularx}
+\normalsize
+
+% =====================================================================
+\section*{題型與章末習題解法（習題 18.1--18.12）}
+
+本節題號為課本章末習題（與「例 18.x」不同）。除非另外說明，使用課本 Table 2.1 參數：$\mu_nC_{ox}=134.3\,\mu$A/V$^2$、$\mu_pC_{ox}=38.4\,\mu$A/V$^2$、$V_{THN}=0.7$\,V、$V_{THP}=-0.8$\,V、$t_{ox}=9$\,nm（$C_{ox}=3.84$\,fF/$\mu$m$^2$）、$V_{DD}=3$\,V、全部飽和。長度用畫的 $L$（drawn），不扣 $2L_D$。數值皆以 Python 驗算。題目 18.2--18.9 是開放式的定性題，課本沒有給標準答案，以下是本講義依課本內容推出的判斷。
+
+\subsection*{題型一：光罩數（18.1）}
+\textbf{辨識特徵}：給定元件種類與金屬層數，問最少光罩。\quad\textbf{做法}：逐步列出「哪一步需要在晶圓上定義圖形」，自我對準或全面性的步驟不用光罩。
+
+\textbf{習題 18.1}（只有 NMOS、兩層金屬）\quad 沒有 PMOS，所以不需要 n-well mask；$n^+$ S/D 植入以 poly 與 FOX 為遮罩全面打下即可（self-aligned），也不需要 S/D mask。剩下：
+(1) active（定義 FOX 與 channel-stop 區）、(2) poly、(3) contact、(4) metal 1、(5) via、(6) metal 2。
+最少 \textbf{6 張}；若算入 pad 開口的 passivation mask 是 7 張。製程：氧化層／nitride $\to$ active lithography $\to$ channel-stop $+$ FOX $\to$ gate oxide（$+$ 全面 threshold adjust）$\to$ poly $\to$ 全面 $n^+$ 植入 $\to$ 介電層 $+$ contact $\to$ metal 1 $\to$ 介電層 $+$ via $\to$ metal 2 $\to$ passivation。（若 substrate tie 也要用 $p^+$ 從正面接，則需要再一張 $p^+$ select mask。）
+
+\subsection*{題型二：製程錯誤 $\to$ 元件參數 $\to$ 電路症狀（18.2--18.9）}
+\textbf{辨識特徵}：「某道製程出錯，電路出現某症狀，判斷原因／影響」。\quad\textbf{做法}：先把錯誤翻成元件參數的變化（$\VTH$、$C_{ox}$、$\mu$、$\lambda$、短路／斷路、漏電），再代進電路公式。
+
+常用對照：$t_{ox}\uparrow\Rightarrow C_{ox}\downarrow\Rightarrow g_m=\sqrt{2\mu C_{ox}(W/L)I_D}\downarrow$；接面變深 $\Rightarrow L_{eff}$ 變短、$\lambda\uparrow\Rightarrow r_o\downarrow$；表面摻雜過多 $\Rightarrow\VTH$ 改變、$\mu\downarrow$；contact spiking $\Rightarrow$ 接面短到它的 body（$n^+$ 到 p-sub $=$ 地，$p^+$ 到 n-well $=V_{DD}$）。
+
+\rfig{27}{0.42}{習題 18.3、18.4 的電路（p.731）}
+
+\textbf{習題 18.2}（threshold-adjust 時沒傾斜，嚴重 channeling）\quad threshold-adjust 的目的是在表面形成一薄層摻雜。channeling 讓離子鑽得很深，表面附近的摻雜變少，調整效果不足，$\VTH$ 停在接近原生值。原生值比目標「更負」，所以 \textbf{$\VTH$ 比目標低}：NMOS 的 $V_{THN}$ 偏低（往 0 靠），PMOS 的 $V_{THP}$ 更負（$|V_{THP}|$ 偏大）。
+
+\textbf{習題 18.3}（gate oxidation 過久，$t_{ox}$ 偏厚，但 $\VTH$ 仍為目標值）\quad $C_{ox}$ 對 NMOS 和 PMOS 同比例變小。
+\begin{itemize}[leftmargin=1.5em]
+  \item (a) diode-connected PMOS 負載的 CS 級：飽和區電流相等
+  \[\tfrac12\mu_nC_{ox}(\tfrac WL)_1(V_{in}-V_{THN})^2=\tfrac12\mu_pC_{ox}(\tfrac WL)_2(V_{DD}-V_{out}-|V_{THP}|)^2,\]$C_{ox}$ 兩邊消掉，$V_{out}$--$V_{in}$ 曲線與增益 $-\sqrt{\mu_n(W/L)_1/[\mu_p(W/L)_2]}$ 都\textbf{不變}。
+  \item (b) CMOS inverter：任何區域兩顆電晶體的電流都乘上同一個 $C_{ox}$，相等條件不變，VTC \textbf{不變}。
+\end{itemize}
+差別只在電流變小：同樣的負載電容充放電較慢（速度下降）、小訊號 $g_m$ 絕對值變小。
+
+\textbf{習題 18.4}（沒做 threshold-adjust：$V_{THN}\approx0$、$V_{THP}\approx-1$\,V）
+\begin{itemize}[leftmargin=1.5em]
+  \item (a) $M_1$ 從 $V_{in}\approx0$ 就開始導通（目標是 0.7\,V），曲線整體左移約 0.7\,V；$V_{in}$ 小時的最高輸出是 $V_{DD}-|V_{THP}|=2.0$\,V（目標 2.2\,V）。飽和區斜率（增益）不變，因為它只與 $\mu(W/L)$ 比值有關。
+  \item (b) inverter 的切換點 $V_M$：$\sqrt{\beta_n}(V_M-V_{THN})=\sqrt{\beta_p}(V_{DD}-V_M-|V_{THP}|)$。若兩顆 $(W/L)$ 相同，目標 $V_M=1.22$\,V，無 threshold adjust 時降到 $V_M=0.70$\,V（Python）。$V_{in}=0$ 時 $M_1$ 剛好在臨界（$V_{GS}=V_{THN}$），有次臨界漏電，$V_{out}$ 稍低於 $V_{DD}$；$V_{in}>2$\,V 時 $M_2$ 才關掉。
+\end{itemize}
+
+\rfig{28}{0.18}{習題 18.5 的電路（p.732）}
+
+\textbf{習題 18.5}（Fig.~18.28 某接面發生 contact spiking）\quad spiking 把接面短到它的 body：NMOS 的 $n^+$ 短到 p-sub（地），PMOS 的 $p^+$ 短到 n-well（$V_{DD}$）。
+\begin{itemize}[leftmargin=1.5em]
+  \item (a) 增益比預期高：$M_1$ 的\textbf{源極}接面短到地，$R_S$ 被旁路，增益從 $\frac{g_{m1}}{g_{m2}(1+g_{m1}R_S)}$ 變成 $\frac{g_{m1}}{g_{m2}}$。
+  \item (b) 輸出接近 $V_{DD}$：$M_2$ 的\textbf{汲極}（$p^+$，即 $V_{out}$ 節點）短到接 $V_{DD}$ 的 n-well。（若是 $M_1$ 汲極短到基板，輸出會接近 0，不是 $V_{DD}$。）
+\end{itemize}
+
+\textbf{習題 18.6}（大電路中的 NMOS cascode 電流源 $R_{out}$ 明顯偏低）\quad $R_{out}\approx g_{m2}r_{o2}r_{o1}$。
+\begin{itemize}[leftmargin=1.5em]
+  \item (a) S/D 植入發生 channeling：接面變深，側向擴散使 $L_{eff}$ 變短，短通道效應讓 $\lambda$ 變大、$r_o$ 變小 $\Rightarrow R_{out}$ 下降，\textbf{可能}。
+  \item (b) 漏做 channel-stop：場區的 field transistor $\VTH$ 不夠大，大電路中導線跨過 FOX，輸出節點與鄰近 $n^+$ 之間出現漏電路徑，等於在輸出並聯一個電阻 $\Rightarrow R_{out}$ 大幅下降，\textbf{可能，且題目的「large circuit」最符合這個情況}。
+  \item (c) gate oxide 太薄：$C_{ox}$ 變大，$g_m$ 變大，$R_{out}$ 反而上升，\textbf{不是}。
+\end{itemize}
+本講義判斷：(b) 最可能，(a) 也可能造成。
+
+\textbf{習題 18.7}（NMOS cascode 電流為零，原因是一次小的對準偏移）\quad 電晶體本體是 self-aligned，poly 對 active 的小偏移不會斷開通道（Fig.~18.9(b)），閘極也有延伸出 active 的設計規則保護。零電流代表電流路徑「斷路」，所以問題出在 back-end：\textbf{contact、via 或 metal 的 lithography}。例如 contact 沒對到 S/D 或閘極，或金屬線偏移沒蓋住 contact，造成斷路。
+
+\textbf{習題 18.8}（主動負載差動對增益偏低，偏壓電流正確）\quad $|A_v|=g_{m1}(r_{o2}\|r_{o4})$，$r_o=1/(\lambda I_D)$ 在電流固定時大致不變，看 $g_{m1}=\sqrt{2\mu C_{ox}(W/L)I_D}$。
+\begin{itemize}[leftmargin=1.5em]
+  \item (a) n-well 摻雜過重：PMOS 的 $|V_{THP}|$ 上升，但電流由尾電流決定；較重的 body 摻雜使汲極空乏區較窄，$\lambda$ 反而變小，不會使增益下降。
+  \item (b) threshold-adjust 過重：$\VTH$ 改變，但固定 $I_D$ 下 $g_m$ 不直接依賴 $\VTH$（除非因此離開飽和區）。
+  \item (c) gate oxidation 過久：$C_{ox}\downarrow\Rightarrow g_{m1}\downarrow$，$r_o$ 不變 $\Rightarrow$ 增益下降。\textbf{答案 (c)}。
+\end{itemize}
+
+\rfig{29}{0.38}{習題 18.9 的 switched-capacitor 放大器（p.732）}
+
+\textbf{習題 18.9}（SC 放大器增益誤差大，op amp 偏壓電流正確）\quad 這是 unity-gain sampler：取樣時 $S_1$、$S_2$ 導通，$C_1$ 記下 $V_{in}$；放大時 $S_3$ 把 $P$ 接到 $V_{out}$，理想上 $V_{out}=V_{in}$，誤差約 $1/A$（$A$ 為 op amp 開迴路增益）。
+\begin{itemize}[leftmargin=1.5em]
+  \item (b) $C_1$ 的 bottom plate 在 $P$：$P$ 在兩個相位都被低阻抗（輸入源或 op amp 輸出）驅動，bottom-plate 寄生電容只是負載，不影響電荷轉移，\textbf{不是}主因。
+  \item (a) threshold-adjust 過重：$\VTH$ 偏離設計值，op amp 內為標稱 $\VTH$ 設計的偏壓會讓部分電晶體掉進 triode，$A$ 大幅下降，誤差變大；重摻雜也降低遷移率。\textbf{最可能}。
+  \item (c) S/D channeling：接面變深，$\lambda\uparrow$，$A$ 下降，也會增加誤差，但幅度通常不如 (a)。
+\end{itemize}
+本講義判斷：(a)，其次 (c)。
+
+\subsection*{題型三：數值計算（18.10--18.12）}
+
+\rfig{30}{0.3}{習題 18.10 的電路（p.732）}
+
+\textbf{習題 18.10}（$M_1$：$W/L=100/0.5$ 當去耦電容，閘極接 $X$、S/D 接地）
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{(a) 等效串聯電阻}：$V_{GS}\approx V_{DD}=3$\,V，
+  \[R_{tot}=\frac{1}{\mu_nC_{ox}(W/L)(V_{GS}-\VTH)}=\frac{1}{134.3\,\mu\times200\times2.3}=16.2\,\Omega,\qquad \boxed{R_S=\frac{R_{tot}}{4}\approx4.05\,\Omega}\]
+  （若考慮分佈效應用 $R_{tot}/12\approx1.35\,\Omega$；若用 $L_{eff}=0.34\,\mu$m 則 $R_S\approx2.75\,\Omega$。）
+  \item \textbf{(b) 臨界阻尼的最大 $L_b$}：把數位電路看成電流源 $I_{DD}$，節點 $X$ 的阻抗
+  \[Z_X=sL_b\ \Big\|\ \Big(R_S+\frac{1}{sC}\Big)=\frac{sL_b(1+sR_SC)}{s^2L_bC+sR_SC+1}.\]
+  極點由 $s^2L_bC+sR_SC+1=0$ 決定，阻尼比 $\zeta=\frac{R_S}{2}\sqrt{\frac{C}{L_b}}$。不振盪需 $\zeta\ge1$：
+  \[\boxed{L_b\le\frac{R_S^2C}{4}},\qquad C=WLC_{ox}=50\,\mu\text{m}^2\times3.84\,\text{fF}/\mu\text{m}^2=0.192\,\text{pF}\]
+  \[L_{b,max}=\frac{(4.05)^2\times0.192\,\text{p}}{4}\approx\boxed{0.79\,\text{pH}}.\]
+  這個值遠小於實際 bond wire（約 1\,nH/mm），表示這顆 $M_1$ 太小，靠它的通道電阻無法提供足夠阻尼；實務上要用大得多的去耦電容，或另外加阻尼電阻。
+\end{enumerate}
+
+\textbf{習題 18.11}（Fig.~18.23，$V_b=1.2$\,V、$N=32$、$W/L=20/0.5$，電流誤差 $\le1\%$）\quad 每顆 $I=\frac12(134.3\,\mu)(40)(0.5)^2=671.5\,\mu$A，$g_m=2I/V_{ov}=2.69$\,mS。由式 (18.10)：
+\[g_mr\frac{N(N-1)}{2}\le0.01\ \Rightarrow\ r\le\frac{0.01}{2.69\,\text{m}\times496}=\boxed{7.5\,\text{m}\Omega}.\]
+檢查：$V_N=\frac{N(N+1)}{2}Ir=2.7$\,mV $\ll V_{ov}=0.5$\,V，「各電流近似相等」的假設成立。以 100\,m$\Omega/\square$ 的底層金屬來說，每段地線要小於 0.075 square，也就是線寬至少約為相鄰電流源間距的 13 倍，可見地線要做得非常寬。
+
+\textbf{習題 18.12}（式 (18.11)，$t=1\,\mu$m，平行板電容 $=$ fringe 電容時的 $W$）\quad 令 $x=W/h$，條件為
+\[x=0.77+1.06\,x^{0.25}+1.06\Big(\frac th\Big)^{0.5}.\]
+\begin{itemize}[leftmargin=1.5em]
+  \item $h=3\,\mu$m：$1.06\sqrt{1/3}=0.612$，數值解 $x=2.747$，$\boxed{W\approx8.2\,\mu\text{m}}$。
+  \item $h=5\,\mu$m：$1.06\sqrt{1/5}=0.474$，數值解 $x=2.589$，$\boxed{W\approx12.9\,\mu\text{m}}$。
+\end{itemize}
+即使 $W$ 達到 $h$ 的 2.6--2.7 倍，fringe 電容仍與平行板電容一樣大，說明窄線的電容主要來自 fringe。
+
+\begin{recipebox}[解題流程總整理]
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{光罩計數}：列出 front-end（n-well、active、poly、S/D；只有一種元件時可省 n-well 與 S/D mask）$+$ 每層金屬 2 張 $+$ passivation；自我對準與全面性步驟不用光罩。
+  \item \textbf{製程錯誤診斷}：錯誤 $\to$ 參數（$\VTH$、$C_{ox}$、$\mu$、$\lambda$、短路／斷路、漏電）$\to$ 公式。記得 $C_{ox}$ 在比值型電路中會消掉；spiking 讓接面短到 body；self-aligned 結構不怕 poly 小偏移；固定電流下 $g_m\propto\sqrt{C_{ox}}$。
+  \item \textbf{片電阻}：$R=\Rsq L/W$，先數 squares。
+  \item \textbf{MOS 電容}：$R_S=R_{tot}/4$、$\tau=\dfrac{L^2}{4\mu(V_{GS}-\VTH)}$（分佈效應 $/3$）、$Q=1/(\omega R_SC)$；去耦阻尼條件 $L_b\le R_S^2C/4$。
+  \item \textbf{耦合電容}：$C_P$ 在驅動側只加負載，在接收側參與分壓 $A_v=C_C/(C_C+C_{in}+C_P)$。
+  \item \textbf{地線 IR drop}：$V_N=\frac{N(N+1)}2Ir$、$\left|\frac{I_1-I_N}{I}\right|=g_mr\frac{N(N-1)}{2}$，誤差 $\propto N^2$。
+  \item \textbf{導線電容}：式 (18.11) 中 $W/h$ 是平行板項，其餘為 fringe；electromigration 約 2\,mA/$\mu$m 定最小線寬。
+  \item \textbf{Latch-up}：畫出 $Q_1$（pnp，在 n-well）、$Q_2$（npn，在 p-sub）、$R_1$（well）、$R_2$（sub）的正回授迴路；對策是多放、靠近放 well／substrate contact。
+\end{enumerate}
+\end{recipebox}
+\end{document}
